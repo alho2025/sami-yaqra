@@ -1,0 +1,407 @@
+{
+  "app": "سامي يقرأ",
+  "app_latin": "sami-yaqra",
+  "description": "Soft 3D clay/toy illustrations for an Arabic reading app for a 7-year-old Algerian boy. Square 1024px PNGs, pastel calm palette, plain white backgrounds, no text in images.",
+  "style": {
+    "look": "soft 3D Pixar-like clay/toy",
+    "palette": [
+      "cream",
+      "sage",
+      "soft teal",
+      "dusty rose",
+      "warm sand",
+      "pale sky blue",
+      "butter yellow"
+    ],
+    "background": "plain white",
+    "size_px": 384,
+    "format": "webp",
+    "text_in_images": false
+  },
+  "notes": {
+    "teacher_gender": "female (مُعَلِّمَة), modest hijab",
+    "bread": "round Maghrebi khobz loaf",
+    "camel": "dromedary (one hump)",
+    "star_word_vs_companion": "words/star.png has no face; companions/star_companion.png is a character",
+    "cat_word_vs_companion": "words/cat.png is apricot tabby; companions/cat_companion.png has sage markings",
+    "boy_word_vs_companion": "words/boy.png has no cape; companions/boy_companion.png is the modest hero mascot with a dusty-rose cape",
+    "badges_folder": "Badges live in badges/ (not companions/) so they stay distinct from mascots. No letters on medals."
+  },
+  "assets": [
+    {
+      "file": "companions/cat_companion.webp",
+      "role": "companion",
+      "id": "cat",
+      "variant": "idle",
+      "arabic": "قِطَّة",
+      "english": "cat companion",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "companions/cat_companion_happy.webp",
+      "role": "companion",
+      "id": "cat",
+      "variant": "happy",
+      "arabic": "قِطَّة",
+      "english": "cat companion celebrating",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "companions/star_companion.webp",
+      "role": "companion",
+      "id": "star",
+      "variant": "idle",
+      "arabic": "نَجْمَة",
+      "english": "star companion",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "companions/star_companion_happy.webp",
+      "role": "companion",
+      "id": "star",
+      "variant": "happy",
+      "arabic": "نَجْمَة",
+      "english": "star companion celebrating",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "companions/boy_companion.webp",
+      "role": "companion",
+      "id": "boy_hero",
+      "variant": "idle",
+      "arabic": "الْبَطَلُ الصَّغِير",
+      "english": "little hero boy companion",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "companions/boy_companion_happy.webp",
+      "role": "companion",
+      "id": "boy_hero",
+      "variant": "happy",
+      "arabic": "الْبَطَلُ الصَّغِير",
+      "english": "little hero boy celebrating",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "badges/badge_dots_hero.webp",
+      "role": "badge",
+      "id": "dots_hero",
+      "arabic": "بَطَلُ النِّقَاط",
+      "english": "dots hero medal",
+      "motif": "sage medal with four raised dots, dusty-rose loop",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "badges/badge_harakat_hero.webp",
+      "role": "badge",
+      "id": "harakat_hero",
+      "arabic": "بَطَلُ الْحَرَكَات",
+      "english": "harakat hero medal",
+      "motif": "apricot medal with three abstract ticks, no letters",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "badges/badge_mudud_hero.webp",
+      "role": "badge",
+      "id": "mudud_hero",
+      "arabic": "بَطَلُ الْمُدُود",
+      "english": "mudud hero trophy",
+      "motif": "butter-yellow cup trophy on a sage base",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/cat.webp",
+      "role": "word",
+      "arabic": "قِطَّة",
+      "english": "cat",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/door.webp",
+      "role": "word",
+      "arabic": "بَاب",
+      "english": "door",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/dates.webp",
+      "role": "word",
+      "arabic": "تَمْر",
+      "english": "dates",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/fox.webp",
+      "role": "word",
+      "arabic": "ثَعْلَب",
+      "english": "fox",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/house.webp",
+      "role": "word",
+      "arabic": "بَيْت",
+      "english": "house",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/tree.webp",
+      "role": "word",
+      "arabic": "شَجَرَة",
+      "english": "tree",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/sun.webp",
+      "role": "word",
+      "arabic": "شَمْس",
+      "english": "sun",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/moon.webp",
+      "role": "word",
+      "arabic": "قَمَر",
+      "english": "moon",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/book.webp",
+      "role": "word",
+      "arabic": "كِتَاب",
+      "english": "book",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/pen.webp",
+      "role": "word",
+      "arabic": "قَلَم",
+      "english": "pen",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/school.webp",
+      "role": "word",
+      "arabic": "مَدْرَسَة",
+      "english": "school",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/apple.webp",
+      "role": "word",
+      "arabic": "تُفَّاحَة",
+      "english": "apple",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/fish.webp",
+      "role": "word",
+      "arabic": "سَمَكَة",
+      "english": "fish",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/bird.webp",
+      "role": "word",
+      "arabic": "عُصْفُور",
+      "english": "bird",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/cow.webp",
+      "role": "word",
+      "arabic": "بَقَرَة",
+      "english": "cow",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/camel.webp",
+      "role": "word",
+      "arabic": "جَمَل",
+      "english": "camel",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/ball.webp",
+      "role": "word",
+      "arabic": "كُرَة",
+      "english": "ball",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/car.webp",
+      "role": "word",
+      "arabic": "سَيَّارَة",
+      "english": "car",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/flower.webp",
+      "role": "word",
+      "arabic": "زَهْرَة",
+      "english": "flower",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/water.webp",
+      "role": "word",
+      "arabic": "مَاء",
+      "english": "water",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/bread.webp",
+      "role": "word",
+      "arabic": "خُبْز",
+      "english": "bread",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/milk.webp",
+      "role": "word",
+      "arabic": "حَلِيب",
+      "english": "milk",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/star.webp",
+      "role": "word",
+      "arabic": "نَجْمَة",
+      "english": "star",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/chair.webp",
+      "role": "word",
+      "arabic": "كُرْسِيّ",
+      "english": "chair",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/boy.webp",
+      "role": "word",
+      "arabic": "وَلَد",
+      "english": "boy",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/girl.webp",
+      "role": "word",
+      "arabic": "بِنْت",
+      "english": "girl",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/teacher.webp",
+      "role": "word",
+      "arabic": "مُعَلِّمَة",
+      "english": "teacher",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/garden.webp",
+      "role": "word",
+      "arabic": "حَدِيقَة",
+      "english": "garden",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/ship.webp",
+      "role": "word",
+      "arabic": "سَفِينَة",
+      "english": "ship",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    },
+    {
+      "file": "words/rose.webp",
+      "role": "word",
+      "arabic": "وَرْدَة",
+      "english": "rose",
+      "width": 384,
+      "height": 384,
+      "format": "webp"
+    }
+  ],
+  "counts": {
+    "total_png": 39,
+    "companions": 6,
+    "badges": 3,
+    "words": 30
+  }
+}
