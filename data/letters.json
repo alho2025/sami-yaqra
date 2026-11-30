@@ -1,0 +1,161 @@
+{
+  "alphabet": [
+    {"letter": "أ", "name": "ألف", "forms": {"isolated": "أ", "initial": "أ", "medial": "ـأ", "final": "ـا"}},
+    {"letter": "ب", "name": "باء", "forms": {"isolated": "ب", "initial": "بـ", "medial": "ـبـ", "final": "ـب"}},
+    {"letter": "ت", "name": "تاء", "forms": {"isolated": "ت", "initial": "تـ", "medial": "ـتـ", "final": "ـت"}},
+    {"letter": "ث", "name": "ثاء", "forms": {"isolated": "ث", "initial": "ثـ", "medial": "ـثـ", "final": "ـث"}},
+    {"letter": "ج", "name": "جيم", "forms": {"isolated": "ج", "initial": "جـ", "medial": "ـجـ", "final": "ـج"}},
+    {"letter": "ح", "name": "حاء", "forms": {"isolated": "ح", "initial": "حـ", "medial": "ـحـ", "final": "ـح"}},
+    {"letter": "خ", "name": "خاء", "forms": {"isolated": "خ", "initial": "خـ", "medial": "ـخـ", "final": "ـخ"}},
+    {"letter": "د", "name": "دال", "forms": {"isolated": "د", "initial": "د", "medial": "ـد", "final": "ـد"}},
+    {"letter": "ذ", "name": "ذال", "forms": {"isolated": "ذ", "initial": "ذ", "medial": "ـذ", "final": "ـذ"}},
+    {"letter": "ر", "name": "راء", "forms": {"isolated": "ر", "initial": "ر", "medial": "ـر", "final": "ـر"}},
+    {"letter": "ز", "name": "زاي", "forms": {"isolated": "ز", "initial": "ز", "medial": "ـز", "final": "ـز"}},
+    {"letter": "س", "name": "سين", "forms": {"isolated": "س", "initial": "سـ", "medial": "ـسـ", "final": "ـس"}},
+    {"letter": "ش", "name": "شين", "forms": {"isolated": "ش", "initial": "شـ", "medial": "ـشـ", "final": "ـش"}},
+    {"letter": "ص", "name": "صاد", "forms": {"isolated": "ص", "initial": "صـ", "medial": "ـصـ", "final": "ـص"}},
+    {"letter": "ض", "name": "ضاد", "forms": {"isolated": "ض", "initial": "ضـ", "medial": "ـضـ", "final": "ـض"}},
+    {"letter": "ط", "name": "طاء", "forms": {"isolated": "ط", "initial": "طـ", "medial": "ـطـ", "final": "ـط"}},
+    {"letter": "ظ", "name": "ظاء", "forms": {"isolated": "ظ", "initial": "ظـ", "medial": "ـظـ", "final": "ـظ"}},
+    {"letter": "ع", "name": "عين", "forms": {"isolated": "ع", "initial": "عـ", "medial": "ـعـ", "final": "ـع"}},
+    {"letter": "غ", "name": "غين", "forms": {"isolated": "غ", "initial": "غـ", "medial": "ـغـ", "final": "ـغ"}},
+    {"letter": "ف", "name": "فاء", "forms": {"isolated": "ف", "initial": "فـ", "medial": "ـفـ", "final": "ـف"}},
+    {"letter": "ق", "name": "قاف", "forms": {"isolated": "ق", "initial": "قـ", "medial": "ـقـ", "final": "ـق"}},
+    {"letter": "ك", "name": "كاف", "forms": {"isolated": "ك", "initial": "كـ", "medial": "ـكـ", "final": "ـك"}},
+    {"letter": "ل", "name": "لام", "forms": {"isolated": "ل", "initial": "لـ", "medial": "ـلـ", "final": "ـل"}},
+    {"letter": "م", "name": "ميم", "forms": {"isolated": "م", "initial": "مـ", "medial": "ـمـ", "final": "ـم"}},
+    {"letter": "ن", "name": "نون", "forms": {"isolated": "ن", "initial": "نـ", "medial": "ـنـ", "final": "ـن"}},
+    {"letter": "ه", "name": "هاء", "forms": {"isolated": "ه", "initial": "هـ", "medial": "ـهـ", "final": "ـه"}},
+    {"letter": "و", "name": "واو", "forms": {"isolated": "و", "initial": "و", "medial": "ـو", "final": "ـو"}},
+    {"letter": "ي", "name": "ياء", "forms": {"isolated": "ي", "initial": "يـ", "medial": "ـيـ", "final": "ـي"}},
+    {"letter": "ة", "name": "تاء مربوطة", "forms": {"isolated": "ة", "initial": "ة", "medial": "ـة", "final": "ـة"}},
+    {"letter": "ى", "name": "ألف مقصورة", "forms": {"isolated": "ى", "initial": "ى", "medial": "ـى", "final": "ـى"}}
+  ],
+  "similar_pairs": [
+    {
+      "id": "ba_ta_tha",
+      "letters": ["ب", "ت", "ث"],
+      "tip": "الباء نقطة تحتها، التاء نقطتان فوقها، الثاء ثلاث نقاط فوقها.",
+      "child_tip": "انظر إلى النقاط: واحدة تحت، اثنتان فوق، ثلاث فوق.",
+      "words": [
+        {"word": "باب", "target": "ب", "hint": "نقطة واحدة تحت"},
+        {"word": "تَمْر", "target": "ت", "hint": "نقطتان فوق"},
+        {"word": "ثَعْلَب", "target": "ث", "hint": "ثلاث نقاط فوق"},
+        {"word": "بَيْت", "target": "ب", "hint": "نقطة واحدة تحت"},
+        {"word": "تُفّاح", "target": "ت", "hint": "نقطتان فوق"},
+        {"word": "ثَوْب", "target": "ث", "hint": "ثلاث نقاط فوق"}
+      ]
+    },
+    {
+      "id": "jeem_ha_kha",
+      "letters": ["ج", "ح", "خ"],
+      "tip": "الجيم نقطة وسطها، الحاء بلا نقطة، الخاء نقطة فوقها.",
+      "child_tip": "جيم في الوسط، حاء بلا شيء، خاء نقطة فوق.",
+      "words": [
+        {"word": "جَمَل", "target": "ج", "hint": "نقطة في الوسط"},
+        {"word": "حَليب", "target": "ح", "hint": "بلا نقطة"},
+        {"word": "خُبْز", "target": "خ", "hint": "نقطة فوق"},
+        {"word": "جَبَل", "target": "ج", "hint": "نقطة في الوسط"},
+        {"word": "حَديقة", "target": "ح", "hint": "بلا نقطة"},
+        {"word": "خَيمَة", "target": "خ", "hint": "نقطة فوق"}
+      ]
+    },
+    {
+      "id": "dal_dhal",
+      "letters": ["د", "ذ"],
+      "tip": "الدال بلا نقطة، الذال نقطة فوقها.",
+      "child_tip": "دال نظيفة، ذال عليها نقطة.",
+      "words": [
+        {"word": "دَجاج", "target": "د", "hint": "بلا نقطة"},
+        {"word": "ذِئْب", "target": "ذ", "hint": "نقطة فوق"},
+        {"word": "دَرْس", "target": "د", "hint": "بلا نقطة"},
+        {"word": "ذَهَب", "target": "ذ", "hint": "نقطة فوق"},
+        {"word": "دَفْتَر", "target": "د", "hint": "بلا نقطة"},
+        {"word": "ذُرَة", "target": "ذ", "hint": "نقطة فوق"}
+      ]
+    },
+    {
+      "id": "ra_za",
+      "letters": ["ر", "ز"],
+      "tip": "الراء بلا نقطة، الزاي نقطة فوقها.",
+      "child_tip": "راء بلا نقطة، زاي نقطة فوقها.",
+      "words": [
+        {"word": "رَمَل", "target": "ر", "hint": "بلا نقطة"},
+        {"word": "زَهْرَة", "target": "ز", "hint": "نقطة فوق"},
+        {"word": "رَجُل", "target": "ر", "hint": "بلا نقطة"},
+        {"word": "زَيت", "target": "ز", "hint": "نقطة فوق"},
+        {"word": "رَبيع", "target": "ر", "hint": "بلا نقطة"},
+        {"word": "زَرافة", "target": "ز", "hint": "نقطة فوق"}
+      ]
+    },
+    {
+      "id": "seen_sheen",
+      "letters": ["س", "ش"],
+      "tip": "السين بلا نقاط فوق، الشين ثلاث نقاط فوقها.",
+      "child_tip": "سين بلا نقاط فوق، شين عليها ثلاث نقاط.",
+      "words": [
+        {"word": "سَمَك", "target": "س", "hint": "بلا نقاط فوق"},
+        {"word": "شَمْس", "target": "ش", "hint": "ثلاث نقاط"},
+        {"word": "سَيّارة", "target": "س", "hint": "بلا نقاط فوق"},
+        {"word": "شَجَرَة", "target": "ش", "hint": "ثلاث نقاط"},
+        {"word": "سُكّر", "target": "س", "hint": "بلا نقاط فوق"},
+        {"word": "شُبّاك", "target": "ش", "hint": "ثلاث نقاط"}
+      ]
+    },
+    {
+      "id": "sad_seen",
+      "letters": ["ص", "س"],
+      "tip": "الصاد مُفَخَّمة ومستديرة أكثر، السين مرقّقة.",
+      "child_tip": "صاد صوتها غليظ، سين صوتها خفيف.",
+      "words": [
+        {"word": "صَقْر", "target": "ص", "hint": "صوت غليظ"},
+        {"word": "سَقْف", "target": "س", "hint": "صوت خفيف"},
+        {"word": "صَباح", "target": "ص", "hint": "صوت غليظ"},
+        {"word": "سَلام", "target": "س", "hint": "صوت خفيف"},
+        {"word": "صَندوق", "target": "ص", "hint": "صوت غليظ"},
+        {"word": "سَرير", "target": "س", "hint": "صوت خفيف"}
+      ]
+    },
+    {
+      "id": "taa_ta",
+      "letters": ["ط", "ت"],
+      "tip": "الطاء مُفَخَّمة، التاء مرقّقة.",
+      "child_tip": "طاء صوتها غليظ، تاء صوتها خفيف.",
+      "words": [
+        {"word": "طائِر", "target": "ط", "hint": "صوت غليظ"},
+        {"word": "تاجِر", "target": "ت", "hint": "صوت خفيف"},
+        {"word": "طَبيبة", "target": "ط", "hint": "صوت غليظ"},
+        {"word": "تِلميذ", "target": "ت", "hint": "صوت خفيف"},
+        {"word": "طاوِلة", "target": "ط", "hint": "صوت غليظ"},
+        {"word": "تُفّاحة", "target": "ت", "hint": "صوت خفيف"}
+      ]
+    },
+    {
+      "id": "qaf_kaf",
+      "letters": ["ق", "ك"],
+      "tip": "القاف نقطتان فوقها وصوتها من أقصى الحلق، الكاف بلا نقطتين بهذا الشكل.",
+      "child_tip": "قاف نقطتان فوق، كاف شكلها مختلف.",
+      "words": [
+        {"word": "قَلَم", "target": "ق", "hint": "نقطتان فوق"},
+        {"word": "كِتاب", "target": "ك", "hint": "شكل الكاف"},
+        {"word": "قَمَر", "target": "ق", "hint": "نقطتان فوق"},
+        {"word": "كَلْب", "target": "ك", "hint": "شكل الكاف"},
+        {"word": "قِطّة", "target": "ق", "hint": "نقطتان فوق"},
+        {"word": "كُرة", "target": "ك", "hint": "شكل الكاف"}
+      ]
+    }
+  ],
+  "diacritics": [
+    {"id": "fatha", "symbol": "َ", "name": "فتحة", "sound": "ا قصيرة", "example": "بَ", "child_tip": "الفتحة مثل همزة صغيرة فوق الحرف، صوتها قصير نحو الألف."},
+    {"id": "damma", "symbol": "ُ", "name": "ضمة", "sound": "و قصيرة", "example": "بُ", "child_tip": "الضمة مثل واو صغيرة فوق الحرف، صوتها قصير نحو الواو."},
+    {"id": "kasra", "symbol": "ِ", "name": "كسرة", "sound": "ي قصيرة", "example": "بِ", "child_tip": "الكسرة شرطة تحت الحرف، صوتها قصير نحو الياء."},
+    {"id": "sukun", "symbol": "ْ", "name": "سكون", "sound": "توقف", "example": "بْ", "child_tip": "السكون دائرة صغيرة فوق الحرف، يعني الحرف ساكن بلا حركة."},
+    {"id": "shadda", "symbol": "ّ", "name": "شدة", "sound": "تضعيف", "example": "بّ", "child_tip": "الشدة تعني نقرأ الحرف مرتين بقوة: ساكن ثم متحرك."}
+  ],
+  "madd": [
+    {"id": "alif", "letter": "ا", "name": "مد بالألف", "pairs": [["قَل", "قال"], ["كَتَب", "كاتِب"], ["جَمَل", "جمال"]]},
+    {"id": "waw", "letter": "و", "name": "مد بالواو", "pairs": [["قُل", "قول"], ["نُور", "نور"], ["كُت", "كوت"]]},
+    {"id": "ya", "letter": "ي", "name": "مد بالياء", "pairs": [["بِت", "بيت"], ["فيل", "فيل"], ["كِتاب", "كتاب"]]},
+    {"id": "alif_maqsurah", "letter": "ى", "name": "ألف مقصورة", "pairs": [["عَلى", "على"], ["مَتى", "متى"], ["هُدى", "هدى"]]}
+  ]
+}
