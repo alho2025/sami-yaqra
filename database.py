@@ -8,10 +8,31 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-DB_PATH = Path(__file__).parent / "sami_reads.db"
+def _resolve_db_path() -> Path:
+    """مسار قابل للكتابة محليًا وعلى Streamlit Cloud."""
+    candidates = [
+        Path(__file__).parent / "sami_reads.db",
+        Path.home() / ".sami_yaqra" / "sami_reads.db",
+        Path("/tmp") / "sami_yaqra_reads.db",
+    ]
+    for path in candidates:
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # اختبار كتابة سريع
+            probe = path.parent / ".write_probe"
+            probe.write_text("ok", encoding="utf-8")
+            probe.unlink(missing_ok=True)
+            return path
+        except OSError:
+            continue
+    return candidates[-1]
+
+
+DB_PATH = _resolve_db_path()
 
 
 def get_connection() -> sqlite3.Connection:
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn

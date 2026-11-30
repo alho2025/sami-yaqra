@@ -44,12 +44,7 @@ st.set_page_config(
 
 CSS = """
 <style>
-@font-face { font-family: "Cairo"; src: url("/app/static/fonts/cairo-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Cairo"; src: url("/app/static/fonts/cairo-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Cairo"; src: url("/app/static/fonts/cairo-arabic-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
-@font-face { font-family: "Tajawal"; src: url("/app/static/fonts/tajawal-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Tajawal"; src: url("/app/static/fonts/tajawal-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Tajawal"; src: url("/app/static/fonts/tajawal-arabic-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap');
 
 html, body, [class*="css"], .stApp, .stMarkdown, .stText, button, input, textarea, select {
   font-family: "Cairo", "Tajawal", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif !important;
@@ -174,9 +169,19 @@ LESSON_PAGES = {lvl["page"] for lvl in LEVELS}
 # ─────────────────────────────────────────────
 
 def init_state() -> None:
-    db.init_db()
-    audio.ensure_sounds()
-    child = db.get_child()
+    try:
+        db.init_db()
+    except Exception:
+        # لا نمنع فتح التطبيق إذا تعذّر إنشاء القاعدة مؤقتًا
+        pass
+    try:
+        audio.ensure_sounds()
+    except Exception:
+        pass
+    try:
+        child = db.get_child() or {}
+    except Exception:
+        child = {}
     defaults = {
         "page": "home",
         "child_name": child.get("name", "سامي"),
@@ -203,7 +208,7 @@ def init_state() -> None:
         "rr_start": None,
         "rr_results": [],
         "show_parent": False,
-        "sound_enabled": bool(int(child.get("sound_on", 1))),
+        "sound_enabled": bool(int(child.get("sound_on", 1) or 1)),
         "parent_pin_ok": False,
     }
     for k, v in defaults.items():
@@ -1519,5 +1524,5 @@ def main() -> None:
     routes.get(page, page_home)()
 
 
-if __name__ == "__main__":
-    main()
+# استدعاء دائم — مطلوب لاستقرار التشغيل على Streamlit Cloud
+main()
