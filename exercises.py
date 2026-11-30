@@ -453,15 +453,75 @@ def make_repeated_reading(passage: dict | None = None) -> dict[str, Any]:
     }
 
 
+def make_syllable_blend(word: str | None = None, lesson_key: str | None = None) -> dict[str, Any]:
+    """تقطيع ثم إظهار الكلمة. الحكم للوالد: قرأها صح / يحتاج مساعدة."""
+    from syllables import LESSONS, spoken_parts, words_up_to
+
+    if word is None:
+        cap = 1
+        try:
+            import database as db
+
+            cap = int(db.get_child().get("syllable_unlocked") or 1)
+        except Exception:
+            cap = 1
+        pool = words_up_to(max(1, min(cap, 8)))
+        word = random.choice(pool)
+    key = lesson_key
+    if key is None:
+        key = "mixed"
+        for lesson in LESSONS:
+            if word in lesson["words"] and lesson["id"] < 9:
+                key = lesson["key"]
+                break
+    return {
+        "id": f"blend_{key}_{word}_{random.randint(1000, 9999)}",
+        "type": "syllable_blend",
+        "prompt": "اقرأ المقاطع، ثم الكلمة",
+        "display": word,
+        "word": word,
+        "options": ["قرأها صح", "يحتاج مساعدة"],
+        "answer": "قرأها صح",
+        "tip": " · ".join(spoken_parts(word)),
+        "item_key": f"blend:{key}:{word}",
+        "explain_correct": "قراءة جميلة",
+        "soft": True,
+    }
+
+
+def make_session_blends(count: int = 2) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    used: set[str] = set()
+    for _ in range(count * 4):
+        if len(found) >= count:
+            break
+        ex = make_syllable_blend()
+        if ex["word"] in used:
+            continue
+        used.add(ex["word"])
+        ex["score_level"] = 0
+        found.append(ex)
+    return found
+
+
 def make_mixed_review(weak_items: list[dict] | None = None) -> dict[str, Any]:
     if weak_items:
         item = random.choice(weak_items)
         itype = item.get("item_type", "")
-        if "haraka" in itype or "haraka" in item.get("item_key", ""):
+        key = str(item.get("item_key", ""))
+        if itype == "syllable_blend" or key.startswith("blend:"):
+            parts = key.split(":")
+            word = parts[2] if len(parts) >= 3 else None
+            lesson_key = parts[1] if len(parts) >= 2 else None
+            if word:
+                ex = make_syllable_blend(word=word, lesson_key=lesson_key)
+                ex["score_level"] = 0
+                return ex
+        if "haraka" in itype or "haraka" in key:
             return make_haraka_identify()
-        if "madd" in itype or "madd" in item.get("item_key", ""):
+        if "madd" in itype or "madd" in key:
             return make_madd_compare()
-        if "syl" in item.get("item_key", ""):
+        if "syl" in key:
             return make_syllable_split()
         return make_similar_letter_pick()
     generators = [
@@ -492,6 +552,7 @@ GENERATORS = {
     "shadda_spot": make_shadda_spot,
     "sukun_shadda_read": make_sukun_shadda_read,
     "syllable_split": make_syllable_split,
+    "syllable_blend": make_syllable_blend,
     "word_meaning": make_word_meaning,
     "word_build": make_word_build,
     "sentence_read": make_sentence_read,

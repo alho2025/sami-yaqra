@@ -102,7 +102,7 @@ LEVELS: list[dict[str, Any]] = [
         "goal": "أقسّم الكلمة إلى مقاطع وأقرأها بهدوء.",
         "child_explain": "نقطع الكلمة قطعة قطعة ثم نجمعها.",
         "success_rule": {"min_accuracy": 0.8, "min_exercises": 12},
-        "exercise_types": ["syllable_split", "word_meaning", "word_build"],
+        "exercise_types": ["syllable_blend", "syllable_blend", "word_meaning", "word_build"],
         "session_focus": ["phonemic", "reading", "repeated"],
         "badge": "بطل المقاطع",
         "badge_key": "syllable_hero",

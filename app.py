@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import random
 import time
 from datetime import datetime
 from pathlib import Path
@@ -16,6 +17,7 @@ import audio
 import database as db
 import exercises
 import progress
+import syllables
 from curriculum import (
     COMPANIONS,
     LEVELS,
@@ -41,315 +43,124 @@ st.set_page_config(
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap');
+@font-face { font-family: "Cairo"; src: url("/app/static/fonts/cairo-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Cairo"; src: url("/app/static/fonts/cairo-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Cairo"; src: url("/app/static/fonts/cairo-arabic-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Tajawal"; src: url("/app/static/fonts/tajawal-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Tajawal"; src: url("/app/static/fonts/tajawal-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Tajawal"; src: url("/app/static/fonts/tajawal-arabic-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 
-html, body, [class*="css"], .stApp, .stMarkdown, .stText, .stButton {
-  font-family: 'Cairo', 'Tajawal', sans-serif !important;
-  direction: rtl;
-  text-align: right;
+html, body, [class*="css"], .stApp, .stMarkdown, .stText, button, input, textarea, select {
+  font-family: "Cairo", "Tajawal", "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif !important;
 }
+.stApp { background: #F7F6F3; direction: rtl; text-align: right; color: #1E2A32; }
+div[data-testid="stMainBlockContainer"] { max-width: 840px; padding-top: 2.2rem; padding-bottom: 4rem; }
+h1, h2, h3 { font-weight: 800 !important; color: #1E2A32 !important; }
+header[data-testid="stHeader"] { background: transparent !important; }
+footer { display: none; }
 
-.stApp {
-  background:
-    radial-gradient(circle at 12% 18%, rgba(255, 196, 120, 0.28) 0%, transparent 32%),
-    radial-gradient(circle at 88% 12%, rgba(120, 210, 200, 0.28) 0%, transparent 30%),
-    radial-gradient(circle at 70% 80%, rgba(255, 170, 180, 0.18) 0%, transparent 28%),
-    linear-gradient(165deg, #FFF9F0 0%, #EAF7F4 48%, #FFF3E8 100%);
+div[data-testid="stSidebar"] { background: #FFFFFF; border-left: 1px solid #E4E0D8; }
+div[data-testid="stSidebar"] button[data-testid^="stBaseButton"] {
+  min-height: 3.35rem !important; font-size: 1.22rem !important; font-weight: 700 !important;
+  border-radius: 14px !important; background: #FFFFFF !important; color: #1E2A32 !important;
+  border: 1px solid #E4E0D8 !important; box-shadow: none !important;
 }
-
-h1, h2, h3 { font-family: 'Cairo', sans-serif !important; font-weight: 800 !important; color: #2C3E50 !important; }
-
-div[data-testid="stSidebar"] {
-  background: linear-gradient(180deg, #FFF7EC 0%, #E8F7F3 100%);
-  border-left: 3px solid #F0D7B0;
-}
-div[data-testid="stSidebar"] .stButton > button {
-  min-height: 3.2rem !important;
-  font-size: 1.05rem !important;
-  border-radius: 22px !important;
-  background: #ffffff !important;
-  box-shadow: 0 4px 0 #E2D2B8 !important;
+div[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
+  background: #E7F3EF !important; border-color: #2F6F62 !important; color: #1E2A32 !important;
 }
 
-.hero-card {
-  background: linear-gradient(135deg, #5BB8C8 0%, #7ED0B0 55%, #FFC56D 100%);
-  color: white;
-  padding: 1.8rem 1.9rem;
-  border-radius: 32px;
-  margin-bottom: 1.3rem;
-  box-shadow: 0 12px 0 rgba(74, 144, 164, 0.22), 0 18px 36px rgba(74, 144, 164, 0.18);
-  border: 4px solid rgba(255,255,255,0.55);
-  position: relative;
-  overflow: hidden;
-}
-.hero-card::after {
-  content: "⭐";
-  position: absolute;
-  left: 1.2rem;
-  top: 0.8rem;
-  font-size: 2rem;
-  opacity: 0.85;
-}
-.hero-card h1 { color: white !important; margin: 0; font-size: 2.35rem; text-shadow: 0 2px 0 rgba(0,0,0,0.08); }
-.hero-card p { color: #fffdf7; font-size: 1.2rem; margin-top: 0.45rem; font-weight: 700; }
+.page-title { font-size: 2.15rem; font-weight: 800; color: #1E2A32; margin: 0 0 0.35rem; line-height: 1.35; }
+.lead { font-size: 1.35rem; font-weight: 600; color: #3E4C55; line-height: 1.7; margin: 0.3rem 0 0.8rem; }
+.map-title { font-size: 1.85rem; font-weight: 800; color: #1E2A32; line-height: 1.4; }
+.map-sub { display: block; margin-top: 0.35rem; color: #5C6B73; font-size: 1.15rem; font-weight: 600; line-height: 1.6; }
+.star-line { font-size: 1.7rem; letter-spacing: 0.15rem; margin-top: 0.55rem; }
+.lock-note { color: #5C6B73; font-size: 1.25rem; font-weight: 700; padding: 0.35rem 0 0.2rem; }
+.bar { height: 8px; background: #EEEAE4; border-radius: 99px; margin-top: 0.55rem; overflow: hidden; }
+.bar-fill { height: 100%; background: #2F6F62; border-radius: 99px; }
 
-.soft-card {
-  background: #ffffff;
-  border-radius: 28px;
-  padding: 1.15rem 1.25rem;
-  margin: 0.55rem 0 1rem;
-  border: 3px solid #FFE2B8;
-  box-shadow: 0 8px 0 #F3D7B0;
+.hero-card, .soft-card, .lesson-card, .plan-box, .companion-card, .stat-card, .action-row-card, .card-print, .lesson-nav {
+  background: #FFFFFF; color: #1E2A32; border: 1px solid #E4E0D8; border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(30, 42, 50, 0.05); padding: 1.15rem 1.25rem; margin: 0.55rem 0 1rem;
 }
-.soft-card.mint { border-color: #B8EADF; box-shadow: 0 8px 0 #9FD8CB; }
-.soft-card.sky { border-color: #B9E3F2; box-shadow: 0 8px 0 #96D0E4; }
-.soft-card.rose { border-color: #FFD0D8; box-shadow: 0 8px 0 #F5B8C4; }
-.soft-card.lemon { border-color: #FFE6A3; box-shadow: 0 8px 0 #F0D57A; }
-
-.big-letter, .word-display, .passage-display {
-  background: #ffffff;
-  border-radius: 32px;
-  border: 4px solid #FFE0B0;
-  box-shadow: 0 10px 0 #F0C98A;
-  margin: 0.7rem 0 1rem;
+.hero-card h1, .hero-card p { color: #1E2A32 !important; text-shadow: none; }
+.hero-card::after { content: none; }
+.hero-card h1 { font-size: 2.2rem; }
+.hero-card p { font-size: 1.25rem; font-weight: 700; }
+.soft-card.mint, .soft-card.sky, .soft-card.rose, .soft-card.lemon,
+.lesson-card.c1, .lesson-card.c2, .lesson-card.c3, .lesson-card.c4, .lesson-card.current, .plan-active {
+  background: #FFFFFF; border-color: #E4E0D8; box-shadow: 0 8px 24px rgba(30, 42, 50, 0.05);
 }
-.big-letter {
-  font-size: 5.5rem;
-  font-weight: 800;
-  text-align: center;
-  line-height: 1.35;
-  color: #2C3E50;
-  padding: 1.3rem;
+.lesson-card { font-size: 1.45rem; font-weight: 800; }
+.lesson-card .emoji { font-size: 1.8rem; }
+.lesson-card .sub { font-size: 1.05rem; color: #5C6B73; }
+.companion { font-size: 3.4rem; text-align: center; line-height: 1.1; }
+.companion-card { text-align: center; }
+.stat-card { text-align: center; }
+.stat-card .label { color: #5C6B73; font-weight: 700; font-size: 1.05rem; }
+.stat-card .value { color: #1E2A32; font-weight: 800; font-size: 1.7rem; }
+.section-title { font-size: 1.8rem; font-weight: 800; color: #1E2A32; background: transparent; border: none; box-shadow: none; padding: 0; }
+.goal-chip { display: inline-block; background: #E7F3EF; color: #1E2A32; border-radius: 999px; padding: 0.45rem 0.9rem; font-weight: 800; font-size: 1.2rem; }
+.feedback-ok, .feedback-try { background: #FFFFFF; border: 1px solid #E4E0D8; border-radius: 18px; padding: 1rem 1.15rem; font-size: 1.35rem; font-weight: 800; box-shadow: 0 8px 24px rgba(30,42,50,0.05); color: #1E2A32; }
+.timer-box { background: #FFFFFF; border: 1px solid #E4E0D8; border-radius: 16px; padding: 0.7rem 1rem; text-align: center; font-weight: 800; font-size: 1.25rem; }
+.badge-pill { display: inline-block; background: #F4F1E8; border-radius: 999px; padding: 0.35rem 0.75rem; margin: 0.2rem; font-weight: 800; }
+.star-row { font-size: 1.8rem; text-align: center; }
+.big-letter, .word-display, .passage-display, .joined-word {
+  background: #FFFFFF; border: 1px solid #E4E0D8; border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(30,42,50,0.05); text-align: center; margin: 0.8rem 0 1rem;
 }
-.word-display {
-  font-size: 3.2rem;
-  font-weight: 800;
-  text-align: center;
-  line-height: 1.85;
-  color: #1f3a45;
-  padding: 1.5rem 1rem;
-  letter-spacing: 0.03em;
+.big-letter { font-size: 7rem; font-weight: 800; line-height: 1.25; padding: 0.6rem; }
+.word-display, .joined-word { font-size: 4.6rem; font-weight: 800; line-height: 1.7; padding: 1rem 0.6rem; }
+.passage-display { font-size: 2.5rem; font-weight: 700; line-height: 2.15; padding: 1.2rem; text-align: right; }
+.syl-row { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.9rem; direction: rtl; margin: 0.8rem 0 1rem; }
+.syl-card {
+  min-width: 6.2rem; min-height: 6.6rem; padding: 0.6rem 0.9rem; background: #FFFFFF;
+  border: 1px solid #E4E0D8; border-radius: 20px; box-shadow: 0 8px 24px rgba(30,42,50,0.05);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 3.1rem; font-weight: 800; line-height: 1.35;
 }
-.passage-display {
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 2.25;
-  padding: 1.45rem;
-  color: #243842;
-  border-color: #B9E3F2;
-  box-shadow: 0 10px 0 #96D0E4;
+.syl-card.active { border-color: #2F6F62; box-shadow: 0 0 0 3px rgba(47,111,98,0.16); }
+.syl-hint { display: block; margin-top: 0.15rem; font-size: 0.38em; color: #5C6B73; font-weight: 700; }
+.silent, .silent * { color: #B0B6BC !important; }
+div[data-testid="stVerticalBlockBorderWrapper"] {
+  background: #FFFFFF; border: 1px solid #E4E0D8 !important; border-radius: 22px !important;
+  box-shadow: 0 8px 24px rgba(30,42,50,0.05); padding: 0.85rem 1rem 1rem; margin-bottom: 1.15rem;
 }
-.tashkeel-text .haraka { text-shadow: 0 0 0.5px currentColor; }
-.ar-cluster { white-space: nowrap; }
-
-.goal-chip {
-  display: inline-block;
-  background: linear-gradient(180deg, #FFF7D6 0%, #FFE8A3 100%);
-  color: #8A6D1D;
-  padding: 0.55rem 1.15rem;
-  border-radius: 999px;
-  font-weight: 800;
-  margin-bottom: 0.85rem;
-  border: 3px solid #F0D57A;
-  box-shadow: 0 4px 0 #E5C65E;
-  font-size: 1.08rem;
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.is-locked) { background: #F3F2EF; box-shadow: none; }
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.is-current) { border-color: #2F6F62 !important; }
+div[data-testid="stMain"] button[data-testid="stBaseButton-primary"],
+div[data-testid="stMain"] button[data-testid="stBaseButton-secondary"] {
+  min-height: 5.1rem !important; font-size: 1.9rem !important; font-weight: 800 !important;
+  border-radius: 16px !important; white-space: normal !important; line-height: 1.35 !important;
 }
-.feedback-ok {
-  background: linear-gradient(180deg, #EAFBF2 0%, #D4F5E4 100%);
-  border: 3px solid #8fd6ad;
-  color: #1d6b45;
-  padding: 1.1rem 1.25rem;
-  border-radius: 24px;
-  font-size: 1.25rem;
-  font-weight: 800;
-  box-shadow: 0 6px 0 #7BC49A;
+div[data-testid="stMain"] button[data-testid="stBaseButton-primary"] {
+  background: #2F6F62 !important; color: #FFFFFF !important; border: none !important;
+  box-shadow: 0 8px 18px rgba(47,111,98,0.16) !important;
 }
-.feedback-try {
-  background: linear-gradient(180deg, #FFF8EC 0%, #FFE8C8 100%);
-  border: 3px solid #f0c48a;
-  color: #8a5a18;
-  padding: 1.1rem 1.25rem;
-  border-radius: 24px;
-  font-size: 1.2rem;
-  font-weight: 800;
-  box-shadow: 0 6px 0 #E0B06E;
+div[data-testid="stMain"] button[data-testid="stBaseButton-secondary"] {
+  background: #FFFFFF !important; color: #1E2A32 !important; border: 1px solid #E4E0D8 !important;
+  box-shadow: 0 6px 16px rgba(30,42,50,0.04) !important;
 }
-.plan-box {
-  background: white;
-  border-radius: 22px;
-  padding: 1rem 1.15rem;
-  margin: 0.45rem 0;
-  border: 3px solid #FFE2B8;
-  box-shadow: 0 5px 0 #F0D3A8;
-  font-size: 1.08rem;
-  font-weight: 700;
+div[data-testid="stMain"] button[data-testid="stBaseButton-tertiary"] {
+  min-height: 3.3rem !important; font-size: 1.3rem !important; font-weight: 700 !important;
+  color: #2F6F62 !important; background: transparent !important; border: none !important;
 }
-.plan-active {
-  border-color: #7ED0B0;
-  background: linear-gradient(180deg, #F3FFFB 0%, #E5F9F2 100%);
-  box-shadow: 0 5px 0 #9FD8CB;
-}
-.star-row { font-size: 1.8rem; letter-spacing: 0.18rem; text-align: center; }
-.badge-pill {
-  display: inline-block;
-  background: linear-gradient(180deg, #FFF4D6 0%, #FFE4A8 100%);
-  border: 2px solid #F0D57A;
-  color: #8A6D1D;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  margin: 0.25rem;
-  font-weight: 800;
-  box-shadow: 0 3px 0 #E5C65E;
-}
-.companion {
-  font-size: 4rem;
-  text-align: center;
-  line-height: 1.1;
-}
-.companion-card {
-  background: linear-gradient(180deg, #FFFDF8 0%, #FFEFD2 100%);
-  border: 4px solid #FFD28A;
-  border-radius: 28px;
-  padding: 1rem;
-  text-align: center;
-  box-shadow: 0 8px 0 #F0C98A;
-}
-.stat-card {
-  background: #fff;
-  border-radius: 22px;
-  padding: 0.85rem 1rem;
-  border: 3px solid #B9E3F2;
-  box-shadow: 0 5px 0 #96D0E4;
-  text-align: center;
-  margin-top: 0.55rem;
-}
-.stat-card .label { color: #5a7a88; font-weight: 700; font-size: 0.95rem; }
-.stat-card .value { color: #2C3E50; font-weight: 900; font-size: 1.55rem; }
-.timer-box {
-  background: linear-gradient(180deg, #FFFFFF 0%, #EAF8FF 100%);
-  border-radius: 22px;
-  padding: 0.85rem 1rem;
-  border: 3px solid #B9E3F2;
-  box-shadow: 0 5px 0 #96D0E4;
-  text-align: center;
-  font-weight: 800;
-  font-size: 1.2rem;
-  color: #2C3E50;
-}
-.section-title {
-  font-size: 1.55rem;
-  font-weight: 900;
-  color: #2C3E50;
-  margin: 0.4rem 0 0.9rem;
-  display: inline-block;
-  background: #fff;
-  padding: 0.45rem 1rem;
-  border-radius: 999px;
-  border: 3px solid #FFE2B8;
-  box-shadow: 0 4px 0 #F0D3A8;
-}
-.stButton > button {
-  min-height: 4.2rem !important;
-  font-size: 1.55rem !important;
-  font-weight: 800 !important;
-  border-radius: 24px !important;
-  border: 3px solid #FFD28A !important;
-  line-height: 1.35 !important;
-  white-space: normal !important;
-  padding: 0.7rem 1rem !important;
-  background: #FFFDF8 !important;
-  color: #2C3E50 !important;
-  box-shadow: 0 6px 0 #F0C98A !important;
-}
-.stButton > button:hover {
-  transform: translateY(-1px);
-}
-.stButton > button[kind="primary"] {
-  background: linear-gradient(180deg, #6EC4D4 0%, #4A90A4 100%) !important;
-  color: white !important;
-  border-color: #3a7a8c !important;
-  box-shadow: 0 6px 0 #347388 !important;
-}
-div[data-testid="stHorizontalBlock"] .stButton > button {
-  min-height: 5rem !important;
-  font-size: 1.85rem !important;
-  font-weight: 800 !important;
-  border-radius: 26px !important;
-}
-.lesson-nav {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF6E8 100%);
-  border: 3px solid #FFE2B8;
-  border-radius: 24px;
-  padding: 0.95rem 1.1rem;
-  margin: 0.4rem 0 1rem;
-  box-shadow: 0 6px 0 #F0D3A8;
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-.lesson-card {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F0 100%);
-  border: 3px solid #FFE2B8;
-  border-radius: 24px;
-  padding: 1rem 1.1rem;
-  margin: 0.35rem 0 0.55rem;
-  font-size: 1.18rem;
-  font-weight: 800;
-  box-shadow: 0 7px 0 #F0D3A8;
-  min-height: 4.5rem;
-}
-.lesson-card .emoji {
-  font-size: 2rem;
-  display: inline-block;
-  margin-left: 0.35rem;
-}
-.lesson-card .sub {
-  display: block;
-  margin-top: 0.35rem;
-  color: #6a7f88;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-.lesson-card.current {
-  border-color: #7ED0B0;
-  background: linear-gradient(180deg, #F3FFFB 0%, #E5F9F2 100%);
-  box-shadow: 0 7px 0 #9FD8CB;
-}
-.lesson-card.c1 { border-color: #FFD0D8; box-shadow: 0 7px 0 #F5B8C4; }
-.lesson-card.c2 { border-color: #B9E3F2; box-shadow: 0 7px 0 #96D0E4; }
-.lesson-card.c3 { border-color: #B8EADF; box-shadow: 0 7px 0 #9FD8CB; }
-.lesson-card.c4 { border-color: #FFE6A3; box-shadow: 0 7px 0 #F0D57A; }
-.card-print {
-  background: white;
-  border: 3px dashed #F0C98A;
-  border-radius: 22px;
-  padding: 1.1rem;
-  margin-bottom: 0.9rem;
-  page-break-inside: avoid;
-  box-shadow: 0 5px 0 #F3D7B0;
-}
-.action-row-card {
-  background: #fff;
-  border-radius: 28px;
-  padding: 1rem;
-  border: 3px solid #B8EADF;
-  box-shadow: 0 8px 0 #9FD8CB;
-  margin: 0.8rem 0 1.1rem;
-}
-.tashkeel-legend {
-  border-radius: 20px !important;
-  border: 3px solid #FFE2B8 !important;
-  box-shadow: 0 5px 0 #F0D3A8;
-}
-hr { border: none; border-top: 3px dotted #F0D3A8; margin: 1.1rem 0; }
-div[data-testid="stMetric"] {
-  background: #fff;
-  border: 3px solid #B9E3F2;
-  border-radius: 22px;
-  padding: 0.6rem 0.8rem;
-  box-shadow: 0 5px 0 #96D0E4;
+div[data-testid="stMetric"] { background: #fff; border: 1px solid #E4E0D8; border-radius: 16px; padding: 0.5rem 0.7rem; }
+.stAlert { border-radius: 16px !important; }
+@media (max-width: 720px) {
+  div[data-testid="stMainBlockContainer"] { padding-left: 0.7rem; padding-right: 0.7rem; }
+  .page-title, .map-title { font-size: 1.6rem; }
+  .word-display, .joined-word { font-size: 2.8rem; }
+  .big-letter { font-size: 4.4rem; }
+  .passage-display { font-size: 1.55rem; }
+  .syl-card { font-size: 2.2rem; min-width: 4.4rem; min-height: 4.8rem; }
+  div[data-testid="stMain"] button[data-testid="stBaseButton-primary"],
+  div[data-testid="stMain"] button[data-testid="stBaseButton-secondary"] {
+    min-height: 4.4rem !important; font-size: 1.45rem !important;
+  }
 }
 </style>
 """
+
 st.markdown(CSS, unsafe_allow_html=True)
 
 # صفحات الدروس المنهجية
@@ -390,7 +201,7 @@ def init_state() -> None:
         "rr_start": None,
         "rr_results": [],
         "show_parent": False,
-        "sound_enabled": True,
+        "sound_enabled": False,
         "parent_pin_ok": False,
     }
     for k, v in defaults.items():
@@ -441,11 +252,86 @@ def go(page: str, *, clear_practice: bool = True) -> None:
     st.session_state.last_feedback = None
 
 
+def lesson_frontier() -> int:
+    """أعلى درس مفتوح: ما فتحه الوالد، أو المستوى الحالي، أو التالي إن اكتمل السابق."""
+    child = db.get_child()
+    unlocked = int(child.get("unlocked_through") or 1)
+    current = int(child.get("current_level") or 1)
+    top = max(unlocked, current, 1)
+    ok, _ = progress.can_advance(current)
+    if ok:
+        nxt = next_level_id(current)
+        if nxt:
+            top = max(top, nxt)
+    return top
+
+
+def lesson_is_open(level_id: int) -> bool:
+    return level_id <= lesson_frontier()
+
+
+def star_marks(count: int) -> str:
+    count = max(0, min(3, int(count)))
+    return "⭐" * count + "☆" * (3 - count)
+
+
+def ar_n(number: int) -> str:
+    return str(number).translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+
+
+def level_stars(level: dict, counts: dict[int, int]) -> int:
+    if progress.can_advance(level["id"])[0]:
+        return 3
+    done = counts.get(level["id"], 0)
+    need = max(1, int(level["success_rule"]["min_exercises"]))
+    if done <= 0:
+        return 0
+    ratio = done / need
+    if ratio >= 0.66:
+        return 2
+    if ratio >= 0.25:
+        return 1
+    return 0
+
+
+def syllable_frontier() -> int:
+    return max(1, int(db.get_child().get("syllable_unlocked") or 1))
+
+
+def syllable_stars(lesson: dict) -> int:
+    if syllable_frontier() > lesson["id"]:
+        return 3
+    stats = db.blend_stats(lesson["key"])
+    if stats["total"] <= 0:
+        return 0
+    ratio = stats["correct"] / max(1, stats["total"])
+    if stats["total"] >= 3 and ratio >= 0.67:
+        return 3
+    if ratio >= 0.34:
+        return 2
+    return 1
+
+
+def note_syllable_unlock(ex: dict) -> None:
+    parts = str(ex.get("item_key", "")).split(":")
+    if len(parts) < 2 or parts[0] != "blend":
+        return
+    lesson = syllables.lesson_by_key(parts[1])
+    if not lesson or lesson["id"] >= 9:
+        return
+    if syllable_frontier() != lesson["id"]:
+        return
+    stats = db.blend_stats(lesson["key"])
+    if stats["total"] >= 3 and stats["correct"] / stats["total"] >= 0.67:
+        db.update_child(syllable_unlocked=lesson["id"] + 1)
+
+
 def open_lesson(level_id: int, auto_start: bool = False) -> None:
-    """فتح أي درس بحرية (بدون شرط إتقان السابق)."""
+    """فتح درس مفتوح فقط. لا يُرجع مستوى الطفل إلى الوراء."""
+    if not lesson_is_open(level_id):
+        return
     level = get_level(level_id)
     st.session_state.level_id = level_id
-    db.update_child(current_level=level_id)
     reset_practice(keep_stars=True)
     page = level.get("page", "home")
     go(page, clear_practice=False)
@@ -484,7 +370,7 @@ def render_lesson_nav(current_level_id: int | None = None) -> None:
             go("lessons")
             st.rerun()
     with c3:
-        if nxt:
+        if nxt and lesson_is_open(nxt):
             nxt_level = get_level(nxt)
             if st.button(
                 f"التالي: {nxt_level['name']} ⬅️",
@@ -494,13 +380,15 @@ def render_lesson_nav(current_level_id: int | None = None) -> None:
             ):
                 open_lesson(nxt)
                 st.rerun()
+        elif nxt:
+            st.button("🔒 الدرس التالي", key=f"nav_next_lock_{lid}", disabled=True, use_container_width=True)
         else:
             st.button("⬅️ نهاية المنهج", key=f"nav_next_dis_{lid}", disabled=True, use_container_width=True)
 
 
 def play_sfx(name: str) -> None:
-    if st.session_state.get("sound_enabled", True):
-        audio.play_html_auto(name)
+    # الصوت مؤجّل: لا تشغيل حتى يُطلب لاحقًا.
+    return
 
 
 def companion_emoji() -> str:
@@ -517,65 +405,29 @@ def companion_cheer() -> str:
 
 def render_sidebar() -> None:
     with st.sidebar:
-        level = get_level(st.session_state.level_id)
+        level = get_level(db.get_child().get("current_level", st.session_state.level_id))
         st.markdown(
             f"""
             <div class="companion-card">
               <div class="companion">{companion_emoji()}</div>
-              <div style="font-size:1.25rem;font-weight:900;margin-top:0.2rem;">{st.session_state.child_name}</div>
-              <div style="color:#6a7f88;font-weight:700;font-size:0.95rem;margin-top:0.25rem;">
-                {level.get('icon','📖')} الدرس {level['id']}: {level['name']}
+              <div style="font-size:1.45rem;font-weight:800;margin-top:0.35rem;">{st.session_state.child_name}</div>
+              <div style="color:#5C6B73;font-weight:700;font-size:1.05rem;margin-top:0.3rem;">
+                الدرس {level['id']}
               </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        st.markdown("")
-
-        if st.button("🏠 الرئيسية", use_container_width=True):
-            go("home")
-            st.rerun()
-        if st.button("🗺️ كل الدروس", use_container_width=True, type="primary"):
-            go("lessons")
-            st.rerun()
-        if st.button("📅 جلسة اليوم", use_container_width=True):
-            go("session")
-            st.rerun()
-        if st.button("🔎 تقييم أولي", use_container_width=True):
-            go("assessment")
-            st.rerun()
-
-        st.markdown("#### الدروس")
-        for lvl in LEVELS:
-            label = f"{lvl['icon']} {lvl['id']}. {lvl['name']}"
-            if st.button(label, key=f"side_lesson_{lvl['id']}", use_container_width=True):
-                open_lesson(lvl["id"])
-                st.rerun()
-
-        st.markdown("---")
-        if st.button("🔁 قراءة متكررة", use_container_width=True):
-            go("repeated")
-            st.rerun()
-        if st.button("🌟 تقدمي", use_container_width=True):
-            go("progress")
-            st.rerun()
-        if st.button("👨‍👩‍👧 وضع الوالد", use_container_width=True):
-            go("parent")
-            st.rerun()
-
-        st.markdown("---")
-        st.session_state.sound_enabled = st.toggle(
-            "أصوات تفاعلية", value=st.session_state.get("sound_enabled", True)
-        )
-        if st.session_state.session_active:
-            if st.button("😴 أنا تعبت", use_container_width=True):
-                st.session_state.tired = True
-                end_session_gently()
-                go("progress")
-                st.rerun()
-            if st.button("🔀 غيّر الدرس الآن", use_container_width=True):
-                reset_practice(keep_stars=True)
-                go("lessons")
+        nav = [
+            ("home", "الرئيسية", "home"),
+            ("session", "جلسة اليوم", "session"),
+            ("syllables", "قسم التقطيع", "syllables"),
+            ("progress", "تقدمي", "progress"),
+            ("parent", "وضع الوالد", "parent"),
+        ]
+        for key, label, page in nav:
+            if st.button(label, key=f"side_{key}", use_container_width=True, type="primary" if st.session_state.page == page else "secondary"):
+                go(page)
                 st.rerun()
 
 
@@ -624,8 +476,65 @@ def session_timer_box() -> None:
     )
 
 
+def _finish_blend(ex: dict, correct: bool) -> None:
+    lid = ex.get("score_level", None)
+    if lid is None:
+        lid = 0 if st.session_state.page == "syl_play" else st.session_state.level_id
+    progress.record_answer(int(lid), ex, correct, attempts=1)
+    note_syllable_unlock(ex)
+    if correct:
+        st.session_state.correct_count = st.session_state.get("correct_count", 0) + 1
+        st.session_state.session_stars = st.session_state.get("session_stars", 0) + 1
+        play_sfx("success")
+        st.session_state.blend_note = "أحسنت"
+    else:
+        play_sfx("soft")
+        st.session_state.blend_note = "سنراجعها بهدوء"
+    st.session_state.exercises_done = st.session_state.get("exercises_done", 0) + 1
+    st.session_state.blend_ex = None
+    st.session_state.blend_revealed = False
+    st.session_state.blend_clap = -1
+    if st.session_state.page == "syl_play":
+        st.session_state.syl_index = int(st.session_state.get("syl_index") or 0) + 1
+        return
+    st.session_state.exercise_index += 1
+    st.session_state.last_feedback = None
+    if st.session_state.exercise_index >= len(st.session_state.session_exercises):
+        end_session_gently()
+        go("progress")
+
+
+def render_blend(ex: dict) -> None:
+    """المقاطع ظاهرة، ثم زر واحد يُظهر الكلمة تحتها، ثم حكم الوالد."""
+    word = ex.get("word") or ex.get("display") or ""
+    ex_id = str(ex.get("id"))
+    note = st.session_state.pop("blend_note", None)
+    if note:
+        st.markdown(f"<div class='feedback-ok'>{note}</div>", unsafe_allow_html=True)
+    if st.session_state.get("blend_ex") != ex_id:
+        st.session_state.blend_ex = ex_id
+        st.session_state.blend_revealed = False
+    st.markdown('<div class="goal-chip">اقرأ المقاطع</div>', unsafe_allow_html=True)
+    st.markdown(syllables.row_html(word), unsafe_allow_html=True)
+    if st.session_state.get("blend_revealed"):
+        st.markdown(syllables.word_html(word), unsafe_allow_html=True)
+        if st.button("قرأها صح", key=f"blend_ok_{ex_id}", type="primary", use_container_width=True):
+            _finish_blend(ex, True)
+            st.rerun()
+        if st.button("يحتاج مساعدة", key=f"blend_help_{ex_id}", use_container_width=True):
+            _finish_blend(ex, False)
+            st.rerun()
+        return
+    if st.button("أظهر الكلمة", key=f"blend_show_{ex_id}", type="primary", use_container_width=True):
+        st.session_state.blend_revealed = True
+        st.rerun()
+
+
 def render_exercise_card(ex: dict, key_prefix: str, level_id: int | None = None) -> None:
     """يعرض تمرينًا واحدًا مع تغذية راجعة فورية."""
+    if ex.get("type") == "syllable_blend":
+        render_blend(ex)
+        return
     show_goal(ex.get("prompt", ""))
     kind = "letter" if ex.get("type") in ("visual_spot", "haraka_identify") else (
         "passage" if "passage" in ex.get("type", "") or ex.get("type") == "sentence_read" else "word"
@@ -666,9 +575,9 @@ def render_exercise_card(ex: dict, key_prefix: str, level_id: int | None = None)
     for i, opt in enumerate(options):
         if st.button(str(opt), key=f"{key_prefix}_opt_{i}", use_container_width=True):
             result = exercises.check_answer(ex, opt)
-            lid = level_id or st.session_state.level_id
+            lid = ex.get("score_level", level_id or st.session_state.level_id)
             progress.record_answer(
-                lid, ex, result["is_correct"], attempts=st.session_state.get("attempts", 1)
+                int(lid), ex, result["is_correct"], attempts=st.session_state.get("attempts", 1)
             )
             if result["is_correct"]:
                 st.session_state.correct_count += 1
@@ -760,143 +669,67 @@ def start_practice_set(ex_list: list[dict], page: str) -> None:
 # ─────────────────────────────────────────────
 
 def page_home() -> None:
-    st.markdown(
-        """
-        <div class="hero-card">
-          <h1>📖 سامي يقرأ</h1>
-          <p>مغامرة يومية ممتعة للقراءة — 15 دقيقة فقط 🌟</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
     child = db.get_child()
-    c1, c2 = st.columns([2, 1])
-    with c1:
-        st.markdown('<div class="soft-card sky">', unsafe_allow_html=True)
-        st.markdown("#### ✏️ بطاقة الطفل")
-        name = st.text_input("اسم الطفل", value=st.session_state.child_name)
-        companion = st.selectbox(
-            "الشخصية المرافقة",
-            list(COMPANIONS.keys()),
-            index=list(COMPANIONS.keys()).index(st.session_state.companion)
-            if st.session_state.companion in COMPANIONS
-            else 0,
-        )
-        level_names = {l["id"]: f"{l['id']}. {l['name']}" for l in LEVELS}
-        level_id = st.selectbox(
-            "المستوى",
-            options=list(level_names.keys()),
-            format_func=lambda i: level_names[i],
-            index=max(0, st.session_state.level_id - 1),
-        )
-        if st.button("حفظ الإعدادات", use_container_width=True):
-            st.session_state.child_name = name.strip() or "سامي"
-            st.session_state.companion = companion
-            st.session_state.level_id = level_id
-            db.update_child(
-                name=st.session_state.child_name,
-                companion=companion,
-                current_level=level_id,
-            )
-            play_sfx("click")
-            st.success("تم الحفظ ✨")
-        st.markdown("</div>", unsafe_allow_html=True)
-
-    with c2:
-        dash = progress.dashboard()
-        today_stars = dash["weekly_stars"][-1]["stars"] if dash["weekly_stars"] else 0
+    level = get_level(child.get("current_level", 1))
+    syl = syllables.lesson_by_id(min(syllable_frontier(), 9))
+    with st.container(border=True):
         st.markdown(
             f"""
-            <div class="companion-card">
-              <div class="companion">{COMPANIONS[companion]['emoji']}</div>
-              <div style="font-weight:900;font-size:1.15rem;margin-top:0.3rem;">{COMPANIONS[companion]['cheer']}</div>
-            </div>
-            <div class="stat-card">
-              <div class="label">دقة المستوى</div>
-              <div class="value">{int(dash['accuracy'] * 100)}%</div>
-            </div>
-            <div class="stat-card" style="border-color:#FFE6A3;box-shadow:0 5px 0 #F0D57A;">
-              <div class="label">نجوم اليوم</div>
-              <div class="value">{"⭐" * min(5, max(1, today_stars)) if today_stars else "☆"} {today_stars}</div>
-            </div>
+            <div class="companion">{companion_emoji()}</div>
+            <div class="page-title">مرحبًا {st.session_state.child_name}</div>
+            <p class="lead">درس اليوم: {level['name']}</p>
+            <div class="star-line">{star_marks(level_stars(level, db.count_results_by_level()))}</div>
             """,
             unsafe_allow_html=True,
         )
-
-    st.markdown('<div class="action-row-card">', unsafe_allow_html=True)
-    st.markdown("#### 🎮 ماذا نفعل الآن؟")
-    b1, b2, b3 = st.columns(3)
-    with b1:
-        if st.button("🚀 ابدأ جلسة اليوم", type="primary", use_container_width=True):
-            go("session")
-            st.rerun()
-    with b2:
         if not child.get("assessment_done"):
-            if st.button("🔎 ابدأ التقييم الأولي", use_container_width=True):
+            if st.button("ابدأ التعارف", type="primary", use_container_width=True):
                 go("assessment")
                 st.rerun()
-        else:
-            if st.button("🌟 شاهد تقدمي", use_container_width=True):
-                go("progress")
-                st.rerun()
-    with b3:
-        if st.button("👨‍👩‍👧 وضع الوالد", use_container_width=True):
-            go("parent")
+        elif st.button("ابدأ", type="primary", use_container_width=True):
+            st.session_state.level_id = level["id"]
+            go("session")
             st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
-
-    level = get_level(st.session_state.level_id)
-    st.markdown(
-        f"<div class='soft-card mint'><b>🎯 هدف المستوى الحالي:</b> {level['goal']}<br/>"
-        f"<span style='color:#567;font-weight:700'>{level['child_explain']}</span></div>",
-        unsafe_allow_html=True,
-    )
-
-    st.markdown('<div class="section-title">📚 بطاقات الدروس</div>', unsafe_allow_html=True)
-    cols = st.columns(3)
-    for i, lvl in enumerate(LEVELS):
-        with cols[i % 3]:
-            tone = f"c{(i % 4) + 1}"
-            current = " current" if lvl["id"] == st.session_state.level_id else ""
-            st.markdown(
-                f"<div class='lesson-card {tone}{current}'>"
-                f"<span class='emoji'>{lvl['icon']}</span>"
-                f"الدرس {lvl['id']}<br/>{lvl['name']}"
-                f"<span class='sub'>{lvl['goal']}</span></div>",
-                unsafe_allow_html=True,
-            )
-            if st.button("افتح البطاقة ✨", key=f"home_open_{lvl['id']}", use_container_width=True):
-                open_lesson(lvl["id"])
-                st.rerun()
+    with st.container(border=True):
+        st.markdown(
+            f"""
+            <div class="map-title">قسم التقطيع</div>
+            <p class="lead">{syl['name']}</p>
+            <div class="star-line">{star_marks(syllable_stars(syl))}</div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button("ابدأ التقطيع", type="primary", use_container_width=True):
+            go("syllables")
+            st.rerun()
+    if st.button("خريطة الدروس", type="tertiary", use_container_width=True):
+        go("lessons")
+        st.rerun()
 
 
 def page_lessons() -> None:
-    st.markdown('<div class="section-title">🗺️ خريطة الدروس</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="soft-card lemon">يمكنك فتح أي بطاقة درس في أي وقت — التنقل حر وممتع 🎈</div>',
-        unsafe_allow_html=True,
-    )
-    current = st.session_state.level_id
-    for i, lvl in enumerate(LEVELS):
-        tone = f"c{(i % 4) + 1}"
-        cls = f"lesson-card {tone} current" if lvl["id"] == current else f"lesson-card {tone}"
-        st.markdown(
-            f"<div class='{cls}'>"
-            f"<span class='emoji'>{lvl['icon']}</span>"
-            f"<b>الدرس {lvl['id']}: {lvl['name']}</b>"
-            f"<span class='sub'>{lvl['goal']}</span></div>",
-            unsafe_allow_html=True,
-        )
-        b1, b2 = st.columns(2)
-        with b1:
-            if st.button("فتح البطاقة", key=f"map_open_{lvl['id']}", use_container_width=True):
-                open_lesson(lvl["id"])
-                st.rerun()
-        with b2:
-            if st.button("ابدأ اللعب فورًا 🚀", key=f"map_start_{lvl['id']}", type="primary", use_container_width=True):
-                open_lesson(lvl["id"], auto_start=True)
-                st.rerun()
+    st.markdown('<div class="page-title">خريطة الدروس</div>', unsafe_allow_html=True)
+    current = db.get_child().get("current_level", 1)
+    counts = db.count_results_by_level()
+    for lvl in LEVELS:
+        opened = lesson_is_open(lvl["id"])
+        stars = level_stars(lvl, counts)
+        ratio = 100 if stars == 3 else int(stars / 3 * 100)
+        marker = "is-current" if lvl["id"] == current else ("is-locked" if not opened else "")
+        with st.container(border=True):
+            st.markdown(
+                f"<div class='{marker}'><div class='map-title'>الدرس {lvl['id']}: {lvl['name']}</div>"
+                f"<span class='map-sub'>{lvl['goal']}</span>"
+                f"<div class='star-line'>{star_marks(stars)}</div>"
+                f"<div class='bar'><div class='bar-fill' style='width:{ratio}%'></div></div></div>",
+                unsafe_allow_html=True,
+            )
+            if opened:
+                if st.button("ابدأ", key=f"map_open_{lvl['id']}", type="primary", use_container_width=True):
+                    open_lesson(lvl["id"])
+                    st.rerun()
+            else:
+                st.markdown('<div class="lock-note">🔒 يفتح بعد الدرس السابق</div>', unsafe_allow_html=True)
 
 
 def page_assessment() -> None:
@@ -988,39 +821,38 @@ def page_assessment() -> None:
 
 
 def page_session() -> None:
-    st.markdown('<div class="section-title">📅 جلسة اليوم (15 دقيقة)</div>', unsafe_allow_html=True)
+    if not st.session_state.session_active:
+        st.session_state.level_id = db.get_child().get("current_level", 1)
     level = get_level(st.session_state.level_id)
-    render_lesson_nav(level["id"])
-    show_goal(level["goal"])
-    session_timer_box()
-
-    plan = progress.build_today_plan(st.session_state.level_id)
-    st.markdown('<div class="soft-card mint"><b>🧩 بطاقات خطة اليوم</b></div>', unsafe_allow_html=True)
-    for i, block in enumerate(plan):
-        cls = "plan-box plan-active" if block.get("active") else "plan-box"
-        st.markdown(
-            f"<div class='{cls}'>{block['icon']} <b>{block['title']}</b> — {block['minutes']} دقائق</div>",
-            unsafe_allow_html=True,
-        )
-
     if not st.session_state.session_active:
         due = db.get_due_reviews(limit=5)
-        if due:
-            st.info(f"لديك {len(due)} عناصر للمراجعة اليوم — سنضيفها بلطف داخل الجلسة.")
-        c1, c2 = st.columns(2)
-        with c1:
-            if st.button("ابدأ الجلسة الآن", type="primary", use_container_width=True):
+        with st.container(border=True):
+            st.markdown(
+                f"<div class='page-title'>جلسة اليوم</div><p class='lead'>{level['name']}</p>"
+                f"<p class='lead'>{level['goal']}</p>",
+                unsafe_allow_html=True,
+            )
+            session_timer_box()
+            if due:
+                st.markdown(
+                    f"<p class='lead'>سنراجع {len(due)} كلمات بهدوء داخل الجلسة.</p>",
+                    unsafe_allow_html=True,
+                )
+            if st.button("ابدأ", type="primary", use_container_width=True):
                 weak = db.get_due_reviews(limit=5) or db.get_weak_items(limit=5)
-                exs = exercises.generate_for_level(level, count=14, weak_items=weak)
+                exs = exercises.generate_for_level(level, count=12, weak_items=weak)
+                if level.get("key") != "words_syllables":
+                    spot = min(3, len(exs))
+                    for offset, blend in enumerate(exercises.make_session_blends(2)):
+                        exs.insert(spot + offset, blend)
                 if not any(e.get("type") == "repeated_reading" for e in exs):
                     exs.append(exercises.make_repeated_reading())
                 start_practice_set(exs, "session")
                 play_sfx("star")
                 st.rerun()
-        with c2:
-            if st.button("🗺️ اختر درسًا آخر", use_container_width=True):
-                go("lessons")
-                st.rerun()
+        if st.button("خريطة الدروس", type="tertiary"):
+            go("lessons")
+            st.rerun()
         return
 
     # أثناء الجلسة
@@ -1033,7 +865,11 @@ def page_session() -> None:
         return
 
     ex = exs[idx]
-    st.caption(f"تمرين {idx + 1} من {len(exs)} — {level['name']}")
+    session_timer_box()
+    st.markdown(
+        f"<p class='lead'>تمرين {ar_n(idx + 1)} من {ar_n(len(exs))}</p>",
+        unsafe_allow_html=True,
+    )
     st.progress(idx / max(1, len(exs)))
 
     if ex.get("type") == "repeated_reading":
@@ -1126,21 +962,18 @@ def render_repeated_inline(ex: dict) -> None:
 
 
 def _lesson_landing(level_id: int) -> None:
-    """شاشة درس موحّدة مع تنقل حر وبدء تمارين."""
+    """شاشة درس: شرح قصير ثم زر واحد يبدأ التمارين."""
     level = get_level(level_id)
+    if not lesson_is_open(level_id):
+        st.markdown(
+            f"<div class='page-title'>{level['name']}</div><div class='lock-note'>🔒 يفتح بعد الدرس السابق</div>",
+            unsafe_allow_html=True,
+        )
+        if st.button("خريطة الدروس", type="tertiary"):
+            go("lessons")
+            st.rerun()
+        return
     st.session_state.level_id = level_id
-    tone = f"c{((level_id - 1) % 4) + 1}"
-    st.markdown(
-        f"<div class='lesson-card {tone} current' style='text-align:center;font-size:1.35rem;'>"
-        f"<span class='emoji' style='font-size:2.4rem;display:block;margin-bottom:0.3rem;'>{level.get('icon', '📚')}</span>"
-        f"الدرس {level['id']}: {level['name']}"
-        f"<span class='sub'>{level['child_explain']}</span></div>",
-        unsafe_allow_html=True,
-    )
-    render_lesson_nav(level_id)
-    show_goal(level["goal"])
-
-    # إذا كانت جلسة هذا الدرس نشطة أكملها، وإلا اعرض أزرار البدء
     active_here = (
         st.session_state.session_active
         and st.session_state.page == level.get("page")
@@ -1149,30 +982,22 @@ def _lesson_landing(level_id: int) -> None:
     if active_here:
         _run_active_practice()
         return
-
-    # إن وُجدت جلسة لدرس آخر، أوقفها بهدوء
     if st.session_state.session_active:
         reset_practice(keep_stars=True)
-
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        if st.button("🚀 ابدأ التمارين", type="primary", use_container_width=True, key=f"start_lvl_{level_id}"):
+    with st.container(border=True):
+        st.markdown(
+            f"<div class='page-title'>{level['name']}</div><p class='lead'>{level['child_explain']}</p>",
+            unsafe_allow_html=True,
+        )
+        if st.button("ابدأ", type="primary", use_container_width=True, key=f"start_lvl_{level_id}"):
             weak = db.get_due_reviews(limit=3) or db.get_weak_items(limit=3)
             exs = exercises.generate_for_level(level, count=12, weak_items=weak)
             start_practice_set(exs, level["page"])
             play_sfx("star")
             st.rerun()
-    with c2:
-        if st.button("➡️ درس سابق", use_container_width=True, key=f"land_prev_{level_id}"):
-            if level_id > 1:
-                open_lesson(level_id - 1)
-                st.rerun()
-    with c3:
-        nxt = next_level_id(level_id)
-        if st.button("درس تالٍ ⬅️", use_container_width=True, key=f"land_next_{level_id}"):
-            if nxt:
-                open_lesson(nxt)
-                st.rerun()
+    if st.button("خريطة الدروس", type="tertiary", key=f"map_from_{level_id}"):
+        go("lessons")
+        st.rerun()
 
 
 def page_letters() -> None:
@@ -1363,7 +1188,7 @@ def page_progress_dash() -> None:
                 st.rerun()
         else:
             nxt = next_level_id(level["id"])
-            if nxt and st.button("فتح الدرس التالي مباشرة", use_container_width=True):
+            if nxt and lesson_is_open(nxt) and st.button("الدرس التالي", use_container_width=True):
                 open_lesson(nxt)
                 st.rerun()
     with c2:
@@ -1408,16 +1233,46 @@ def page_parent() -> None:
 
     with tabs[1]:
         child = db.get_child()
+        name = st.text_input("اسم الطفل", value=child.get("name", "سامي"))
+        companion = st.selectbox(
+            "الشخصية المرافقة",
+            list(COMPANIONS.keys()),
+            index=list(COMPANIONS.keys()).index(child.get("companion", "قطة"))
+            if child.get("companion", "قطة") in COMPANIONS
+            else 0,
+        )
         level_id = st.selectbox(
-            "تعيين المستوى",
+            "درس اليوم",
             options=[l["id"] for l in LEVELS],
             format_func=lambda i: f"{i}. {get_level(i)['name']}",
-            index=child.get("current_level", 1) - 1,
+            index=max(0, int(child.get("current_level", 1)) - 1),
+        )
+        read_until = st.selectbox(
+            "فتح دروس القراءة حتى",
+            options=[l["id"] for l in LEVELS],
+            format_func=lambda i: f"{i}. {get_level(i)['name']}",
+            index=max(0, min(len(LEVELS), lesson_frontier()) - 1),
+        )
+        syl_cap = min(9, syllable_frontier())
+        syl_until = st.selectbox(
+            "فتح دروس التقطيع حتى",
+            options=list(range(1, 10)),
+            format_func=lambda i: f"{i}. {syllables.lesson_by_id(i)['name']}",
+            index=syl_cap - 1,
         )
         minutes = st.slider("مدة الجلسة اليومية (دقائق)", 10, 25, int(child.get("session_minutes", 15)))
         if st.button("حفظ إعدادات الوالد", type="primary"):
-            db.update_child(current_level=level_id, session_minutes=minutes)
-            st.session_state.level_id = level_id
+            db.update_child(
+                name=name.strip() or "سامي",
+                companion=companion,
+                current_level=int(level_id),
+                session_minutes=int(minutes),
+                unlocked_through=max(int(read_until), int(level_id)),
+                syllable_unlocked=int(syl_until),
+            )
+            st.session_state.child_name = name.strip() or "سامي"
+            st.session_state.companion = companion
+            st.session_state.level_id = int(level_id)
             st.success("تم الحفظ")
         st.markdown("---")
         if st.button("إعادة التقييم الأولي"):
@@ -1468,6 +1323,90 @@ def page_parent() -> None:
             )
 
 
+def page_syllables() -> None:
+    st.markdown('<div class="page-title">قسم التقطيع</div>', unsafe_allow_html=True)
+    opened = syllable_frontier()
+    for lesson in syllables.LESSONS:
+        is_open = lesson["id"] <= opened
+        stars = syllable_stars(lesson)
+        marker = "is-current" if lesson["id"] == min(opened, 9) else ("" if is_open else "is-locked")
+        with st.container(border=True):
+            st.markdown(
+                f"<div class='{marker}'><div class='map-title'>{lesson['id']}. {lesson['name']}</div>"
+                f"<span class='map-sub'>{lesson['explain']}</span>"
+                f"<div class='star-line'>{star_marks(stars)}</div></div>",
+                unsafe_allow_html=True,
+            )
+            if is_open:
+                if st.button("ابدأ", key=f"syl_open_{lesson['id']}", type="primary", use_container_width=True):
+                    _begin_syllable_lesson(lesson["id"])
+                    st.rerun()
+            else:
+                st.markdown('<div class="lock-note">🔒 يفتح بعد الدرس السابق</div>', unsafe_allow_html=True)
+
+
+def _begin_syllable_lesson(lesson_id: int) -> None:
+    lesson = syllables.lesson_by_id(lesson_id)
+    words = list(lesson["words"])
+    random.shuffle(words)
+    st.session_state.syl_lesson_id = lesson_id
+    st.session_state.syl_queue = words
+    st.session_state.syl_index = 0
+    st.session_state.syl_started = False
+    st.session_state.blend_ex = None
+    go("syl_play", clear_practice=False)
+
+
+def page_syl_play() -> None:
+    lesson = syllables.lesson_by_id(int(st.session_state.get("syl_lesson_id") or 1))
+    if lesson["id"] > syllable_frontier():
+        go("syllables")
+        st.rerun()
+        return
+    if not st.session_state.get("syl_started"):
+        with st.container(border=True):
+            st.markdown(
+                f"<div class='page-title'>{lesson['name']}</div><p class='lead'>{lesson['explain']}</p>",
+                unsafe_allow_html=True,
+            )
+            for word in lesson["words"][:2]:
+                st.markdown(syllables.row_html(word), unsafe_allow_html=True)
+            if st.button("ابدأ", type="primary", use_container_width=True, key="syl_begin"):
+                st.session_state.syl_started = True
+                st.rerun()
+        if st.button("رجوع", type="tertiary", key="syl_back_intro"):
+            go("syllables")
+            st.rerun()
+        return
+    queue = list(st.session_state.get("syl_queue") or lesson["words"])
+    idx = int(st.session_state.get("syl_index") or 0)
+    if idx >= len(queue):
+        with st.container(border=True):
+            st.markdown(
+                f"<div class='page-title'>أنهيت الدرس</div>"
+                f"<div class='star-line'>{star_marks(syllable_stars(lesson))}</div>",
+                unsafe_allow_html=True,
+            )
+            nxt = lesson["id"] + 1
+            if nxt <= 9 and syllable_frontier() >= nxt:
+                if st.button("الدرس التالي", type="primary", use_container_width=True):
+                    _begin_syllable_lesson(nxt)
+                    st.rerun()
+        if st.button("رجوع", type="tertiary", key="syl_back_done"):
+            go("syllables")
+            st.rerun()
+        return
+    word = queue[idx]
+    ex = exercises.make_syllable_blend(word=word, lesson_key=lesson["key"])
+    ex["id"] = f"syl_{lesson['id']}_{idx}_{word}"
+    ex["score_level"] = 0
+    st.markdown(
+        f"<p class='lead'>كلمة {ar_n(idx + 1)} من {ar_n(len(queue))}</p>",
+        unsafe_allow_html=True,
+    )
+    render_blend(ex)
+
+
 # ─────────────────────────────────────────────
 # التشغيل
 # ─────────────────────────────────────────────
@@ -1494,6 +1433,8 @@ def main() -> None:
         "repeated": page_repeated,
         "progress": page_progress_dash,
         "parent": page_parent,
+        "syllables": page_syllables,
+        "syl_play": page_syl_play,
     }
     routes.get(page, page_home)()
 

@@ -125,8 +125,22 @@ def init_db() -> None:
             (datetime.now().isoformat(),),
         )
 
+    _ensure_child_columns(conn)
     conn.commit()
     conn.close()
+
+
+def _ensure_child_columns(conn: sqlite3.Connection) -> None:
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(child)")}
+    if "unlocked_through" not in cols:
+        conn.execute(
+            "ALTER TABLE child ADD COLUMN unlocked_through INTEGER NOT NULL DEFAULT 1"
+        )
+        conn.execute("UPDATE child SET unlocked_through = current_level")
+    if "syllable_unlocked" not in cols:
+        conn.execute(
+            "ALTER TABLE child ADD COLUMN syllable_unlocked INTEGER NOT NULL DEFAULT 1"
+        )
 
 
 def get_child(child_id: int = 1) -> dict[str, Any]:
@@ -507,6 +521,36 @@ def list_parent_content(content_type: str | None = None) -> list[dict[str, Any]]
         ).fetchall()
     conn.close()
     return [dict(r) for r in rows]
+
+
+def count_results_by_level(child_id: int = 1) -> dict[int, int]:
+    conn = get_connection()
+    rows = conn.execute(
+        """
+        SELECT level_id, COUNT(*) AS n
+        FROM exercise_results
+        WHERE child_id = ?
+        GROUP BY level_id
+        """,
+        (child_id,),
+    ).fetchall()
+    conn.close()
+    return {int(r["level_id"]): int(r["n"]) for r in rows}
+
+
+def blend_stats(lesson_key: str, child_id: int = 1) -> dict[str, int]:
+    conn = get_connection()
+    row = conn.execute(
+        """
+        SELECT COUNT(*) AS n,
+               COALESCE(SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END), 0) AS ok
+        FROM exercise_results
+        WHERE child_id = ? AND item_key LIKE ?
+        """,
+        (child_id, f"blend:{lesson_key}:%"),
+    ).fetchone()
+    conn.close()
+    return {"total": int(row["n"] or 0), "correct": int(row["ok"] or 0)}
 
 
 def get_level_accuracy(level_id: int, child_id: int = 1, recent: int = 20) -> float:
