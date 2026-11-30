@@ -141,6 +141,8 @@ def _ensure_child_columns(conn: sqlite3.Connection) -> None:
         conn.execute(
             "ALTER TABLE child ADD COLUMN syllable_unlocked INTEGER NOT NULL DEFAULT 1"
         )
+    if "sound_on" not in cols:
+        conn.execute("ALTER TABLE child ADD COLUMN sound_on INTEGER NOT NULL DEFAULT 1")
 
 
 def get_child(child_id: int = 1) -> dict[str, Any]:

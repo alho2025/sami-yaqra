@@ -31,11 +31,11 @@ def can_advance(level_id: int, child_id: int = 1) -> tuple[bool, str]:
     count = row["c"] if row else 0
 
     if count < rule["min_exercises"]:
-        return False, f"أكمل {rule['min_exercises'] - count} تمرينًا إضافيًا على الأقل."
+        return False, f"أَكْمِلْ {rule['min_exercises'] - count} تَمْرِينًا إِضَافِيًّا عَلَى الْأَقَلِّ."
     if accuracy < rule["min_accuracy"]:
         pct = int(rule["min_accuracy"] * 100)
-        return False, f"نحتاج دقة حوالي {pct}% قبل الانتقال. دقتك الآن {int(accuracy * 100)}%."
-    return True, "يمكنك الانتقال للمستوى التالي!"
+        return False, f"نَحْتَاجُ دِقَّةً حَوَالَيْ {pct} قَبْلَ الِانْتِقَالِ. دِقَّتُكَ الْآنَ {int(accuracy * 100)}."
+    return True, "يُمْكِنُكَ الِانْتِقَالُ إِلَى الْمُسْتَوَى التَّالِي!"
 
 
 def try_advance(child_id: int = 1) -> dict[str, Any]:
@@ -51,14 +51,14 @@ def try_advance(child_id: int = 1) -> dict[str, Any]:
     if nxt is None:
         return {
             "advanced": False,
-            "message": "أنهيت كل المستويات! أنت بطل القراءة 🌟",
+            "message": "أَنْهَيْتَ كُلَّ الْمُسْتَوَيَاتِ! أَنْتَ بَطَلُ الْقِرَاءَةِ",
             "level_id": level_id,
             "badge": level["badge"],
         }
     db.update_child(child_id, current_level=nxt)
     return {
         "advanced": True,
-        "message": f"انتقلت إلى: {get_level(nxt)['name']}",
+        "message": f"انْتَقَلْتَ إِلَى: {get_level(nxt)['name']}",
         "level_id": nxt,
         "badge": level["badge"],
     }

@@ -23,7 +23,7 @@ def make_similar_letter_pick(pair: dict | None = None) -> dict[str, Any]:
     return {
         "id": f"slp_{pair['id']}_{word_item['word']}",
         "type": "similar_letter_pick",
-        "prompt": f"ما الحرف الأول في كلمة: {word_item['word']}؟",
+        "prompt": f"مَا الْحَرْفُ الْأَوَّلُ فِي كَلِمَةِ: {word_item['word']}؟",
         "display": word_item["word"],
         "options": pair["letters"],
         "answer": target,
@@ -31,7 +31,7 @@ def make_similar_letter_pick(pair: dict | None = None) -> dict[str, Any]:
         "hint": word_item.get("hint", ""),
         "pair_id": pair["id"],
         "item_key": f"{pair['id']}:{word_item['word']}",
-        "explain_correct": f"الصحيح هو «{target}». {pair['child_tip']}",
+        "explain_correct": f"الصَّحِيحُ هُوَ «{target}». {pair['child_tip']}",
     }
 
 
@@ -49,13 +49,13 @@ def make_similar_word_pick(pair: dict | None = None) -> dict[str, Any]:
     return {
         "id": f"swp_{pair['id']}_{word_item['word']}",
         "type": "similar_word_pick",
-        "prompt": f"اختر الكلمة التي فيها حرف «{target_letter}» في البداية:",
+        "prompt": f"اِخْتَرِ الْكَلِمَةَ الَّتِي فِيهَا حَرْفُ «{target_letter}» فِي الْبِدَايَةِ:",
         "display": "  /  ".join(pair["letters"]),
         "options": options,
         "answer": word_item["word"],
         "tip": pair["child_tip"],
         "item_key": f"word:{word_item['word']}",
-        "explain_correct": f"«{word_item['word']}» تبدأ بـ «{target_letter}». {word_item.get('hint', '')}",
+        "explain_correct": f"«{word_item['word']}» تَبْدَأُ بِـ «{target_letter}». {word_item.get('hint', '')}",
     }
 
 
@@ -65,13 +65,13 @@ def make_visual_spot(pair: dict | None = None) -> dict[str, Any]:
     return {
         "id": f"vs_{pair['id']}_{letter}",
         "type": "visual_spot",
-        "prompt": f"أين نقطة/نقاط حرف «{letter}»؟",
+        "prompt": f"أَيْنَ نُقْطَةُ حَرْفِ «{letter}»؟",
         "display": letter,
-        "options": ["تحت", "فوق", "في الوسط", "بلا نقطة"],
+        "options": ["تَحْتَ", "فَوْقَ", "فِي الْوَسَطِ", "بِلَا نُقْطَةٍ"],
         "answer": _letter_dot_place(letter),
         "tip": pair["child_tip"],
         "item_key": f"visual:{letter}",
-        "explain_correct": f"حرف «{letter}»: {_letter_dot_place(letter)}. {pair['child_tip']}",
+        "explain_correct": f"حَرْفُ «{letter}»: {_letter_dot_place(letter)}. {pair['child_tip']}",
     }
 
 
@@ -80,43 +80,43 @@ def _letter_dot_place(letter: str) -> str:
     above = {"ت", "ث", "خ", "ذ", "ز", "ش", "ض", "ظ", "غ", "ف", "ق", "ن"}
     middle = {"ج"}
     if letter in under:
-        return "تحت"
+        return "تَحْتَ"
     if letter in above:
-        return "فوق"
+        return "فَوْقَ"
     if letter in middle:
-        return "في الوسط"
-    return "بلا نقطة"
+        return "فِي الْوَسَطِ"
+    return "بِلَا نُقْطَةٍ"
 
 
 def make_haraka_identify() -> dict[str, Any]:
     samples = [
-        ("بَ", "فتحة", "َ"),
-        ("بُ", "ضمة", "ُ"),
-        ("بِ", "كسرة", "ِ"),
-        ("بْ", "سكون", "ْ"),
-        ("كَ", "فتحة", "َ"),
-        ("كُ", "ضمة", "ُ"),
-        ("كِ", "كسرة", "ِ"),
-        ("كْ", "سكون", "ْ"),
-        ("مَ", "فتحة", "َ"),
-        ("مُ", "ضمة", "ُ"),
-        ("مِ", "كسرة", "ِ"),
-        ("سَ", "فتحة", "َ"),
-        ("سُ", "ضمة", "ُ"),
-        ("سِ", "كسرة", "ِ"),
+        ("بَ", "فَتْحَةٌ", "َ"),
+        ("بُ", "ضَمَّةٌ", "ُ"),
+        ("بِ", "كَسْرَةٌ", "ِ"),
+        ("بْ", "سُكُونٌ", "ْ"),
+        ("كَ", "فَتْحَةٌ", "َ"),
+        ("كُ", "ضَمَّةٌ", "ُ"),
+        ("كِ", "كَسْرَةٌ", "ِ"),
+        ("كْ", "سُكُونٌ", "ْ"),
+        ("مَ", "فَتْحَةٌ", "َ"),
+        ("مُ", "ضَمَّةٌ", "ُ"),
+        ("مِ", "كَسْرَةٌ", "ِ"),
+        ("سَ", "فَتْحَةٌ", "َ"),
+        ("سُ", "ضَمَّةٌ", "ُ"),
+        ("سِ", "كَسْرَةٌ", "ِ"),
     ]
     display, answer, _ = random.choice(samples)
     tip = next(d["child_tip"] for d in LETTERS["diacritics"] if d["name"] == answer)
     return {
         "id": f"hi_{display}",
         "type": "haraka_identify",
-        "prompt": "ما اسم هذه الحركة؟",
+        "prompt": "مَا اسْمُ هَذِهِ الْحَرَكَةِ؟",
         "display": display,
-        "options": ["فتحة", "ضمة", "كسرة", "سكون"],
+        "options": ["فَتْحَةٌ", "ضَمَّةٌ", "كَسْرَةٌ", "سُكُونٌ"],
         "answer": answer,
         "tip": tip,
         "item_key": f"haraka:{display}",
-        "explain_correct": f"«{display}» حركتها {answer}. {tip}",
+        "explain_correct": f"«{display}» حَرَكَتُهَا {answer}. {tip}",
         "read_aloud": True,
     }
 
@@ -132,7 +132,7 @@ def make_haraka_compare() -> dict[str, Any]:
         "answer": item["answer"],
         "tip": item["tip"],
         "item_key": f"compare:{item['id']}",
-        "explain_correct": f"الإجابة «{item['answer']}». {item['tip']}",
+        "explain_correct": f"الْإِجَابَةُ «{item['answer']}». {item['tip']}",
         "read_aloud": True,
     }
 
@@ -143,15 +143,15 @@ def make_read_aloud_prompt() -> dict[str, Any]:
     return {
         "id": f"ra_{w['id']}",
         "type": "read_aloud_prompt",
-        "prompt": "اقرأ الكلمة بصوت عالٍ مع ولي الأمر، ثم اضغط «قرأتها».",
+        "prompt": "اِقْرَأِ الْكَلِمَةَ بِصَوْتٍ عَالٍ مَعَ وَلِيِّ الْأَمْرِ، ثُمَّ اضْغَطْ «قَرَأْتُهَا».",
         "display": w["word"],
-        "options": ["قرأتها", "أريد المساعدة"],
-        "answer": "قرأتها",
-        "tip": f"معناها: {w['meaning']}",
+        "options": ["قَرَأْتُهَا", "أُرِيدُ الْمُسَاعَدَةَ"],
+        "answer": "قَرَأْتُهَا",
+        "tip": f"مَعْنَاهَا: {w['meaning']}",
         "item_key": f"read:{w['word']}",
-        "explain_correct": f"أحسنت قراءة «{w['word']}»! {w['emoji']}",
+        "explain_correct": f"أَحْسَنْتَ قِرَاءَةَ «{w['word']}»! {w['emoji']}",
         "soft": True,
-        "help_text": f"اقرأ ببطء: {' - '.join(w['syllables'])}",
+        "help_text": f"اِقْرَأْ بِبُطْءٍ: {' - '.join(w['syllables'])}",
     }
 
 
@@ -159,10 +159,10 @@ def make_madd_compare() -> dict[str, Any]:
     item = random.choice(WORDS["madd_compare"])
     ask_long = random.choice([True, False])
     if ask_long:
-        prompt = "أي كلمة فيها مدّ طويل؟"
+        prompt = "أَيُّ كَلِمَةٍ فِيهَا مَدٌّ طَوِيلٌ؟"
         answer = item["long"]
     else:
-        prompt = "أي كلمة صوتها قصير؟"
+        prompt = "أَيُّ كَلِمَةٍ صَوْتُهَا قَصِيرٌ؟"
         answer = item["short"]
     return {
         "id": f"mc_{item['id']}_{'L' if ask_long else 'S'}",
@@ -173,7 +173,7 @@ def make_madd_compare() -> dict[str, Any]:
         "answer": answer,
         "tip": item["tip"],
         "item_key": f"madd:{item['id']}",
-        "explain_correct": f"الصحيح «{answer}». {item['tip']}",
+        "explain_correct": f"الصَّحِيحُ «{answer}». {item['tip']}",
     }
 
 
@@ -184,13 +184,13 @@ def make_madd_pick_long() -> dict[str, Any]:
     return {
         "id": f"mpl_{item['id']}",
         "type": "madd_pick_long",
-        "prompt": f"اختر الكلمة الممدودة بحرف «{item['madd']}»:",
+        "prompt": f"اِخْتَرِ الْكَلِمَةَ الْمَمْدُودَةَ بِحَرْفِ «{item['madd']}»:",
         "display": item["madd"],
         "options": options[:3] if item["long"] in options[:3] else options[:2] + [item["long"]],
         "answer": item["long"],
         "tip": item["tip"],
         "item_key": f"madd_long:{item['long']}",
-        "explain_correct": f"«{item['long']}» فيها مد. {item['tip']}",
+        "explain_correct": f"«{item['long']}» فِيهَا مَدٌّ. {item['tip']}",
     }
 
 
@@ -199,45 +199,45 @@ def make_madd_pick_short() -> dict[str, Any]:
     return {
         "id": f"mps_{item['id']}",
         "type": "madd_pick_short",
-        "prompt": "اختر الكلمة القصيرة (بدون مد طويل):",
+        "prompt": "اِخْتَرِ الْكَلِمَةَ الْقَصِيرَةَ:",
         "display": f"{item['short']} ↔ {item['long']}",
         "options": [item["short"], item["long"]],
         "answer": item["short"],
         "tip": item["tip"],
         "item_key": f"madd_short:{item['short']}",
-        "explain_correct": f"«{item['short']}» قصيرة. «{item['long']}» ممدودة.",
+        "explain_correct": f"«{item['short']}» قَصِيرَةٌ. «{item['long']}» مَمْدُودَةٌ.",
     }
 
 
 def make_sukun_spot() -> dict[str, Any]:
-    items = [x for x in WORDS["sukun_shadda"] if x["focus"] == "سكون"]
+    items = [x for x in WORDS["sukun_shadda"] if x["focus"] == "سُكُونٌ"]
     item = random.choice(items)
     return {
         "id": f"suk_{item['id']}",
         "type": "sukun_spot",
-        "prompt": "أين السكون في هذه الكلمة؟",
+        "prompt": "أَيْنَ السُّكُونُ فِي هَذِهِ الْكَلِمَةِ؟",
         "display": item["word"],
-        "options": [item["spot"], "لا يوجد سكون", "الشدة فقط"],
+        "options": [item["spot"], "لَا يُوجَدُ سُكُونٌ", "الشَّدَّةُ فَقَطْ"],
         "answer": item["spot"],
         "tip": item["tip"],
         "item_key": f"sukun:{item['word']}",
-        "explain_correct": f"السكون عند «{item['spot']}». {item['tip']}",
+        "explain_correct": f"السُّكُونُ عِنْدَ «{item['spot']}». {item['tip']}",
     }
 
 
 def make_shadda_spot() -> dict[str, Any]:
-    items = [x for x in WORDS["sukun_shadda"] if x["focus"] == "شدة"]
+    items = [x for x in WORDS["sukun_shadda"] if x["focus"] == "شَدَّةٌ"]
     item = random.choice(items)
     return {
         "id": f"sh_{item['id']}",
         "type": "shadda_spot",
-        "prompt": "أين الشدة في هذه الكلمة؟",
+        "prompt": "أَيْنَ الشَّدَّةُ فِي هَذِهِ الْكَلِمَةِ؟",
         "display": item["word"],
-        "options": [item["spot"], "لا يوجد شدة", "سكون فقط"],
+        "options": [item["spot"], "لَا تُوجَدُ شَدَّةٌ", "سُكُونٌ فَقَطْ"],
         "answer": item["spot"],
         "tip": item["tip"],
         "item_key": f"shadda:{item['word']}",
-        "explain_correct": f"الشدة عند «{item['spot']}». {item['tip']}",
+        "explain_correct": f"الشَّدَّةُ عِنْدَ «{item['spot']}». {item['tip']}",
     }
 
 
@@ -246,13 +246,13 @@ def make_sukun_shadda_read() -> dict[str, Any]:
     return {
         "id": f"ssr_{item['id']}",
         "type": "sukun_shadda_read",
-        "prompt": f"اقرأ الكلمة وانتبه إلى الـ{item['focus']}:",
+        "prompt": f"اِقْرَأِ الْكَلِمَةَ وَانْتَبِهْ إِلَى {item['focus']}:",
         "display": item["word"],
-        "options": ["قرأتها بوضوح", "أريد سماع التلميح"],
-        "answer": "قرأتها بوضوح",
+        "options": ["قَرَأْتُهَا بِوُضُوحٍ", "أُرِيدُ سَمَاعَ التَّلْمِيحِ"],
+        "answer": "قَرَأْتُهَا بِوُضُوحٍ",
         "tip": item["tip"],
         "item_key": f"ssread:{item['word']}",
-        "explain_correct": f"رائع! {item['tip']}",
+        "explain_correct": f"رَائِعٌ! {item['tip']}",
         "soft": True,
         "help_text": item["tip"],
     }
@@ -268,13 +268,13 @@ def make_syllable_split() -> dict[str, Any]:
     return {
         "id": f"syl_{w['id']}",
         "type": "syllable_split",
-        "prompt": "كيف نقسم هذه الكلمة إلى مقاطع؟",
+        "prompt": "كَيْفَ نُقَسِّمُ هَذِهِ الْكَلِمَةَ إِلَى مَقَاطِعَ؟",
         "display": w["word"],
         "options": options,
         "answer": correct,
-        "tip": f"معناها: {w['meaning']}",
+        "tip": f"مَعْنَاهَا: {w['meaning']}",
         "item_key": f"syl:{w['word']}",
-        "explain_correct": f"المقاطع: {correct}",
+        "explain_correct": f"الْمَقَاطِعُ: {correct}",
     }
 
 
@@ -286,35 +286,36 @@ def make_word_meaning() -> dict[str, Any]:
     return {
         "id": f"wm_{w['id']}",
         "type": "word_meaning",
-        "prompt": f"ماذا تعني كلمة «{w['word']}»؟",
+        "prompt": f"مَاذَا تَعْنِي كَلِمَةُ «{w['word']}»؟",
         "display": f"{w['emoji']}  {w['word']}",
         "options": options[:4],
         "answer": w["meaning"],
-        "tip": f"المقاطع: {' - '.join(w['syllables'])}",
+        "tip": f"الْمَقَاطِعُ: {' - '.join(w['syllables'])}",
         "item_key": f"meaning:{w['word']}",
-        "explain_correct": f"«{w['word']}» تعني: {w['meaning']} {w['emoji']}",
+        "explain_correct": f"«{w['word']}» تَعْنِي: {w['meaning']} {w['emoji']}",
     }
 
 
 def make_word_build() -> dict[str, Any]:
     pool = WORDS["one_syllable"][:12]
     w = random.choice(pool)
-    letters = list(w.get("letters") or list(w["word"]))
+    letters = list(w.get("letters") or [])
     scrambled = letters[:]
     random.shuffle(scrambled)
-    # ضمان اختلاف الترتيب إن أمكن
     if scrambled == letters and len(letters) > 1:
         scrambled[0], scrambled[-1] = scrambled[-1], scrambled[0]
+    others = [item["word"] for item in pool if item["id"] != w["id"]]
+    random.shuffle(others)
     return {
         "id": f"wb_{w['id']}",
         "type": "word_build",
-        "prompt": "رتّب الحروف لتكون الكلمة الصحيحة:",
+        "prompt": "رَتِّبِ الْحُرُوفَ لِتَكُونَ الْكَلِمَةُ الصَّحِيحَةُ:",
         "display": "  ".join(scrambled),
-        "options": [w["word"], "".join(scrambled), w["word"][::-1]],
+        "options": _choice_shuffle([w["word"], others[0], others[1]], w["word"]),
         "answer": w["word"],
         "tip": f"{w['emoji']} {w['meaning']}",
         "item_key": f"build:{w['word']}",
-        "explain_correct": f"الكلمة هي «{w['word']}».",
+        "explain_correct": f"الْكَلِمَةُ هِيَ «{w['word']}».",
     }
 
 
@@ -323,16 +324,16 @@ def make_sentence_read() -> dict[str, Any]:
     return {
         "id": f"sr_{s['id']}",
         "type": "sentence_read",
-        "prompt": "اقرأ الجملة مع ولي الأمر ثم أكّد:",
+        "prompt": "اِقْرَأِ الْجُمْلَةَ مَعَ وَلِيِّ الْأَمْرِ ثُمَّ أَكِّدْ:",
         "display": s["text"],
-        "options": ["قرأتها", "أريد إعادتها ببطء"],
-        "answer": "قرأتها",
-        "tip": "اقرأ كلمة كلمة، لا تخمّن.",
+        "options": ["قَرَأْتُهَا", "أُرِيدُ إِعَادَتَهَا بِبُطْءٍ"],
+        "answer": "قَرَأْتُهَا",
+        "tip": "اِقْرَأْ كَلِمَةً كَلِمَةً، لَا تُخَمِّنْ.",
         "item_key": f"sent:{s['id']}",
-        "explain_correct": "قراءة ممتازة!",
+        "explain_correct": "قِرَاءَةٌ مُمْتَازَةٌ!",
         "soft": True,
         "sentence_id": s["id"],
-        "help_text": "ضع إصبعك تحت كل كلمة وأنت تقرأ.",
+        "help_text": "ضَعْ إِصْبَعَكَ تَحْتَ كُلِّ كَلِمَةٍ وَأَنْتَ تَقْرَأُ.",
     }
 
 
@@ -346,9 +347,9 @@ def make_sentence_comprehension(sentence: dict | None = None) -> dict[str, Any]:
         "display": s["text"],
         "options": q["options"],
         "answer": q["answer"],
-        "tip": "أعد قراءة الجملة بهدوء.",
+        "tip": "أَعِدْ قِرَاءَةَ الْجُمْلَةِ بِهُدُوءٍ.",
         "item_key": f"scomp:{s['id']}",
-        "explain_correct": f"نعم! الإجابة «{q['answer']}».",
+        "explain_correct": f"نَعَمْ! الْإِجَابَةُ «{q['answer']}».",
     }
 
 
@@ -367,37 +368,37 @@ def make_sentence_order() -> dict[str, Any]:
     return {
         "id": f"so_{s['id']}",
         "type": "sentence_order",
-        "prompt": "أي ترتيب للجملة صحيح؟",
+        "prompt": "أَيُّ تَرْتِيبٍ لِلْجُمْلَةِ صَحِيحٌ؟",
         "display": " / ".join(shuffled),
         "options": [correct, wrong],
         "answer": correct,
-        "tip": "ابدأ بالفعل أو الاسم كما في الجملة الأصلية.",
+        "tip": "اِبْدَأْ بِالْفِعْلِ أَوْ بِالِاسْمِ كَمَا فِي الْجُمْلَةِ الْأَصْلِيَّةِ.",
         "item_key": f"order:{s['id']}",
-        "explain_correct": f"الجملة الصحيحة: {correct}",
+        "explain_correct": f"الْجُمْلَةُ الصَّحِيحَةُ: {correct}",
     }
 
 
 def make_anti_guess() -> dict[str, Any]:
     """تمرين ضد التخمين: كلمة مشابهة بصريًا."""
     pairs = [
-        ("ثَعْلَب", "تَعْلَب", "ثَعْلَب"),
-        ("شَمْس", "سَمْس", "شَمْس"),
-        ("قَلَم", "كَلَم", "قَلَم"),
-        ("ذَهَب", "دَهَب", "ذَهَب"),
-        ("صَباح", "سَباح", "صَباح"),
-        ("طائِر", "تائِر", "طائِر"),
+        ("ثَعْلَبُ", "تَعْلَبُ", "ثَعْلَبُ"),
+        ("شَمْسُ", "سَمْسُ", "شَمْسُ"),
+        ("قَلَمُ", "كَلَمُ", "قَلَمُ"),
+        ("ذَهَبُ", "دَهَبُ", "ذَهَبُ"),
+        ("صَبَاحُ", "سَبَاحُ", "صَبَاحُ"),
+        ("طَائِرٌ", "تَائِرٌ", "طَائِرٌ"),
     ]
     correct, distractor, answer = random.choice(pairs)
     return {
         "id": f"ag_{answer}",
         "type": "anti_guess",
-        "prompt": "انتبه جيدًا — أي كلمة صحيحة؟",
-        "display": "لا تخمّن… انظر للنقاط والحركات",
+        "prompt": "اِنْتَبِهْ جَيِّدًا — أَيُّ كَلِمَةٍ صَحِيحَةٌ؟",
+        "display": "لَا تُخَمِّنْ… اُنْظُرْ إِلَى النُّقَطِ وَالْحَرَكَاتِ",
         "options": [correct, distractor],
         "answer": answer,
-        "tip": "انظر حرفًا حرفًا.",
+        "tip": "اُنْظُرْ حَرْفًا حَرْفًا.",
         "item_key": f"antiguess:{answer}",
-        "explain_correct": f"الصحيح «{answer}». الفرق في حرف واحد فقط!",
+        "explain_correct": f"الصَّحِيحُ «{answer}». الْفَرْقُ فِي حَرْفٍ وَاحِدٍ فَقَطْ!",
     }
 
 
@@ -406,13 +407,13 @@ def make_passage_read(passage: dict | None = None) -> dict[str, Any]:
     return {
         "id": f"pr_{p['id']}",
         "type": "passage_read",
-        "prompt": f"اقرأ النص: {p['title']}",
+        "prompt": f"اِقْرَأِ النَّصَّ: {p['title']}",
         "display": p["text"],
-        "options": ["أنهيت القراءة", "أحتاج مساعدة"],
-        "answer": "أنهيت القراءة",
-        "tip": f"عدد الكلمات تقريبًا: {p['word_count']}",
+        "options": ["أَنْهَيْتُ الْقِرَاءَةَ", "أَحْتَاجُ مُسَاعَدَةً"],
+        "answer": "أَنْهَيْتُ الْقِرَاءَةَ",
+        "tip": f"عَدَدُ الْكَلِمَاتِ تَقْرِيبًا: {p['word_count']}",
         "item_key": f"passage:{p['id']}",
-        "explain_correct": "قراءة رائعة للنص!",
+        "explain_correct": "قِرَاءَةٌ رَائِعَةٌ لِلنَّصِّ!",
         "soft": True,
         "passage_id": p["id"],
         "passage": p,
@@ -429,9 +430,9 @@ def make_passage_comprehension(passage: dict | None = None) -> dict[str, Any]:
         "display": p["text"],
         "options": q["options"],
         "answer": q["answer"],
-        "tip": "ارجع للنص وابحث عن الجواب.",
+        "tip": "اِرْجِعْ إِلَى النَّصِّ وَابْحَثْ عَنِ الْجَوَابِ.",
         "item_key": f"pcomp:{p['id']}",
-        "explain_correct": f"صحيح! «{q['answer']}»",
+        "explain_correct": f"صَحِيحٌ! «{q['answer']}»",
         "passage_id": p["id"],
     }
 
@@ -441,13 +442,13 @@ def make_repeated_reading(passage: dict | None = None) -> dict[str, Any]:
     return {
         "id": f"rr_{p['id']}",
         "type": "repeated_reading",
-        "prompt": "قراءة متكررة — 3 مرات",
+        "prompt": "قِرَاءَةٌ مُتَكَرِّرَةٌ — ثَلَاثُ مَرَّاتٍ",
         "display": p["text"],
         "options": [],
         "answer": None,
-        "tip": "المرة 1 بهدوء — المرة 2 أوضح — المرة 3 أطلق قليلًا",
+        "tip": "الْمَرَّةُ الْأُولَى بِهُدُوءٍ — الثَّانِيَةُ أَوْضَحُ — الثَّالِثَةُ أَسْلَسُ قَلِيلًا",
         "item_key": f"rr:{p['id']}",
-        "explain_correct": "تقدم جميل في الطلاقة!",
+        "explain_correct": "تَقَدُّمٌ جَمِيلٌ فِي الطَّلَاقَةِ!",
         "passage": p,
         "rounds": 3,
     }
@@ -477,14 +478,14 @@ def make_syllable_blend(word: str | None = None, lesson_key: str | None = None) 
     return {
         "id": f"blend_{key}_{word}_{random.randint(1000, 9999)}",
         "type": "syllable_blend",
-        "prompt": "اقرأ المقاطع، ثم الكلمة",
+        "prompt": "اِقْرَأِ الْمَقَاطِعَ، ثُمَّ الْكَلِمَةَ",
         "display": word,
         "word": word,
-        "options": ["قرأها صح", "يحتاج مساعدة"],
-        "answer": "قرأها صح",
+        "options": ["قَرَأَهَا صَحَّ", "يَحْتَاجُ مُسَاعَدَةً"],
+        "answer": "قَرَأَهَا صَحَّ",
         "tip": " · ".join(spoken_parts(word)),
         "item_key": f"blend:{key}:{word}",
-        "explain_correct": "قراءة جميلة",
+        "explain_correct": "قِرَاءَةٌ جَمِيلَةٌ",
         "soft": True,
     }
 
@@ -594,13 +595,13 @@ def generate_for_level(level: dict[str, Any], count: int = 15, weak_items: list 
                 {
                     "id": f"break_{i}",
                     "type": "mini_reward",
-                    "prompt": "استراحة نجمة!",
-                    "display": "🌟 خذ نفسًا… أنت تتقدم",
-                    "options": ["متابعة"],
-                    "answer": "متابعة",
-                    "tip": "أحسنت حتى الآن",
+                    "prompt": "اِسْتِرَاحَةُ نَجْمَةٍ!",
+                    "display": "خُذْ نَفَسًا… أَنْتَ تَتَقَدَّمُ",
+                    "options": ["مُتَابَعَةٌ"],
+                    "answer": "مُتَابَعَةٌ",
+                    "tip": "أَحْسَنْتَ حَتَّى الْآنَ",
                     "item_key": f"break:{i}",
-                    "explain_correct": "هيا نكمل بنشاط!",
+                    "explain_correct": "هَيَّا نُكْمِلُ بِنَشَاطٍ!",
                     "soft": True,
                 }
             )

@@ -201,7 +201,7 @@ def init_state() -> None:
         "rr_start": None,
         "rr_results": [],
         "show_parent": False,
-        "sound_enabled": False,
+        "sound_enabled": bool(int(child.get("sound_on", 1))),
         "parent_pin_ok": False,
     }
     for k, v in defaults.items():
@@ -387,8 +387,8 @@ def render_lesson_nav(current_level_id: int | None = None) -> None:
 
 
 def play_sfx(name: str) -> None:
-    # الصوت مؤجّل: لا تشغيل حتى يُطلب لاحقًا.
-    return
+    if st.session_state.get("sound_enabled", True):
+        audio.play_html_auto(name)
 
 
 def companion_emoji() -> str:
@@ -419,11 +419,11 @@ def render_sidebar() -> None:
             unsafe_allow_html=True,
         )
         nav = [
-            ("home", "الرئيسية", "home"),
-            ("session", "جلسة اليوم", "session"),
-            ("syllables", "قسم التقطيع", "syllables"),
-            ("progress", "تقدمي", "progress"),
-            ("parent", "وضع الوالد", "parent"),
+            ("home", "الرَّئِيسِيَّةُ", "home"),
+            ("session", "جَلْسَةُ الْيَوْمِ", "session"),
+            ("syllables", "قِسْمُ التَّقْطِيعِ", "syllables"),
+            ("progress", "تَقَدُّمِي", "progress"),
+            ("parent", "وَضْعُ الْوَالِدِ", "parent"),
         ]
         for key, label, page in nav:
             if st.button(label, key=f"side_{key}", use_container_width=True, type="primary" if st.session_state.page == page else "secondary"):
@@ -486,10 +486,10 @@ def _finish_blend(ex: dict, correct: bool) -> None:
         st.session_state.correct_count = st.session_state.get("correct_count", 0) + 1
         st.session_state.session_stars = st.session_state.get("session_stars", 0) + 1
         play_sfx("success")
-        st.session_state.blend_note = "أحسنت"
+        st.session_state.blend_note = "أَحْسَنْتَ"
     else:
         play_sfx("soft")
-        st.session_state.blend_note = "سنراجعها بهدوء"
+        st.session_state.blend_note = "سَنُرَاجِعُهَا بِهُدُوءٍ"
     st.session_state.exercises_done = st.session_state.get("exercises_done", 0) + 1
     st.session_state.blend_ex = None
     st.session_state.blend_revealed = False
@@ -514,18 +514,31 @@ def render_blend(ex: dict) -> None:
     if st.session_state.get("blend_ex") != ex_id:
         st.session_state.blend_ex = ex_id
         st.session_state.blend_revealed = False
-    st.markdown('<div class="goal-chip">اقرأ المقاطع</div>', unsafe_allow_html=True)
-    st.markdown(syllables.row_html(word), unsafe_allow_html=True)
+        st.session_state.blend_clap = -1
+    st.markdown('<div class="goal-chip">اِقْرَأِ الْمَقَاطِعَ</div>', unsafe_allow_html=True)
+    count = max(1, len(syllables.analyze(word).syllables))
+    clap = int(st.session_state.get("blend_clap") or -1)
+    active = clap if 0 <= clap < count else None
+    st.markdown(syllables.row_html(word, active), unsafe_allow_html=True)
     if st.session_state.get("blend_revealed"):
         st.markdown(syllables.word_html(word), unsafe_allow_html=True)
-        if st.button("قرأها صح", key=f"blend_ok_{ex_id}", type="primary", use_container_width=True):
+        if st.button("قَرَأَهَا صَحَّ", key=f"blend_ok_{ex_id}", type="primary", use_container_width=True):
             _finish_blend(ex, True)
             st.rerun()
-        if st.button("يحتاج مساعدة", key=f"blend_help_{ex_id}", use_container_width=True):
+        if st.button("يَحْتَاجُ مُسَاعَدَةً", key=f"blend_help_{ex_id}", use_container_width=True):
             _finish_blend(ex, False)
             st.rerun()
         return
-    if st.button("أظهر الكلمة", key=f"blend_show_{ex_id}", type="primary", use_container_width=True):
+    if st.button("صَفِّقْ", key=f"blend_clap_{ex_id}", type="tertiary", use_container_width=True):
+        st.session_state.blend_clap = (clap + 1) % count
+        play_sfx("click")
+        st.rerun()
+    if active is not None:
+        st.markdown(
+            f"<p class='lead' style='text-align:center'>مَقْطَعٌ {ar_n(active + 1)} مِنْ {ar_n(count)}</p>",
+            unsafe_allow_html=True,
+        )
+    if st.button("أَظْهِرِ الْكَلِمَةَ", key=f"blend_show_{ex_id}", type="primary", use_container_width=True):
         st.session_state.blend_revealed = True
         st.rerun()
 
@@ -676,39 +689,39 @@ def page_home() -> None:
         st.markdown(
             f"""
             <div class="companion">{companion_emoji()}</div>
-            <div class="page-title">مرحبًا {st.session_state.child_name}</div>
-            <p class="lead">درس اليوم: {level['name']}</p>
+            <div class="page-title">مَرْحَبًا {st.session_state.child_name}</div>
+            <p class="lead">دَرْسُ الْيَوْمِ: {level['name']}</p>
             <div class="star-line">{star_marks(level_stars(level, db.count_results_by_level()))}</div>
             """,
             unsafe_allow_html=True,
         )
         if not child.get("assessment_done"):
-            if st.button("ابدأ التعارف", type="primary", use_container_width=True):
+            if st.button("اِبْدَأِ التَّعَارُفَ", type="primary", use_container_width=True):
                 go("assessment")
                 st.rerun()
-        elif st.button("ابدأ", type="primary", use_container_width=True):
+        elif st.button("اِبْدَأْ", type="primary", use_container_width=True):
             st.session_state.level_id = level["id"]
             go("session")
             st.rerun()
     with st.container(border=True):
         st.markdown(
             f"""
-            <div class="map-title">قسم التقطيع</div>
+            <div class="map-title">قِسْمُ التَّقْطِيعِ</div>
             <p class="lead">{syl['name']}</p>
             <div class="star-line">{star_marks(syllable_stars(syl))}</div>
             """,
             unsafe_allow_html=True,
         )
-        if st.button("ابدأ التقطيع", type="primary", use_container_width=True):
+        if st.button("اِبْدَأِ التَّقْطِيعَ", type="primary", use_container_width=True):
             go("syllables")
             st.rerun()
-    if st.button("خريطة الدروس", type="tertiary", use_container_width=True):
+    if st.button("خَرِيطَةُ الدُّرُوسِ", type="tertiary", use_container_width=True):
         go("lessons")
         st.rerun()
 
 
 def page_lessons() -> None:
-    st.markdown('<div class="page-title">خريطة الدروس</div>', unsafe_allow_html=True)
+    st.markdown('<div class="page-title">خَرِيطَةُ الدُّرُوسِ</div>', unsafe_allow_html=True)
     current = db.get_child().get("current_level", 1)
     counts = db.count_results_by_level()
     for lvl in LEVELS:
@@ -725,11 +738,11 @@ def page_lessons() -> None:
                 unsafe_allow_html=True,
             )
             if opened:
-                if st.button("ابدأ", key=f"map_open_{lvl['id']}", type="primary", use_container_width=True):
+                if st.button("اِبْدَأْ", key=f"map_open_{lvl['id']}", type="primary", use_container_width=True):
                     open_lesson(lvl["id"])
                     st.rerun()
             else:
-                st.markdown('<div class="lock-note">🔒 يفتح بعد الدرس السابق</div>', unsafe_allow_html=True)
+                st.markdown('<div class="lock-note">🔒 يُفْتَحُ بَعْدَ الدَّرْسِ السَّابِقِ</div>', unsafe_allow_html=True)
 
 
 def page_assessment() -> None:
@@ -738,7 +751,7 @@ def page_assessment() -> None:
 
     if not st.session_state.assessment_items:
         st.info("اختبار قصير ولطيف — بدون رسائل سلبية. يمكنك التوقف في أي وقت.")
-        if st.button("ابدأ التقييم", type="primary", use_container_width=True):
+        if st.button("اِبْدَأِ التَّقْيِيمَ", type="primary", use_container_width=True):
             st.session_state.assessment_items = exercises.generate_assessment()
             st.session_state.assessment_index = 0
             st.session_state.assessment_scores = {
@@ -778,7 +791,7 @@ def page_assessment() -> None:
         for k, v in scores.items():
             st.progress(v, text=f"{labels.get(k, k)}: {int(v * 100)}%")
         st.success(f"نقترح البدء من المستوى: {get_level(suggested)['name']}")
-        if st.button("ابدأ من هذا المستوى", type="primary", use_container_width=True):
+        if st.button("اِبْدَأْ مِنْ هَذَا الْمُسْتَوَى", type="primary", use_container_width=True):
             st.session_state.assessment_items = []
             go("session")
             st.rerun()
@@ -828,17 +841,17 @@ def page_session() -> None:
         due = db.get_due_reviews(limit=5)
         with st.container(border=True):
             st.markdown(
-                f"<div class='page-title'>جلسة اليوم</div><p class='lead'>{level['name']}</p>"
+                f"<div class='page-title'>جَلْسَةُ الْيَوْمِ</div><p class='lead'>{level['name']}</p>"
                 f"<p class='lead'>{level['goal']}</p>",
                 unsafe_allow_html=True,
             )
             session_timer_box()
             if due:
                 st.markdown(
-                    f"<p class='lead'>سنراجع {len(due)} كلمات بهدوء داخل الجلسة.</p>",
+                    f"<p class='lead'>سَنُرَاجِعُ {ar_n(len(due))} كَلِمَاتٍ بِهُدُوءٍ دَاخِلَ الْجَلْسَةِ.</p>",
                     unsafe_allow_html=True,
                 )
-            if st.button("ابدأ", type="primary", use_container_width=True):
+            if st.button("اِبْدَأْ", type="primary", use_container_width=True):
                 weak = db.get_due_reviews(limit=5) or db.get_weak_items(limit=5)
                 exs = exercises.generate_for_level(level, count=12, weak_items=weak)
                 if level.get("key") != "words_syllables":
@@ -850,7 +863,7 @@ def page_session() -> None:
                 start_practice_set(exs, "session")
                 play_sfx("star")
                 st.rerun()
-        if st.button("خريطة الدروس", type="tertiary"):
+        if st.button("خَرِيطَةُ الدُّرُوسِ", type="tertiary"):
             go("lessons")
             st.rerun()
         return
@@ -867,7 +880,7 @@ def page_session() -> None:
     ex = exs[idx]
     session_timer_box()
     st.markdown(
-        f"<p class='lead'>تمرين {ar_n(idx + 1)} من {ar_n(len(exs))}</p>",
+        f"<p class='lead'>تَمْرِينٌ {ar_n(idx + 1)} مِنْ {ar_n(len(exs))}</p>",
         unsafe_allow_html=True,
     )
     st.progress(idx / max(1, len(exs)))
@@ -879,7 +892,7 @@ def page_session() -> None:
     render_exercise_card(ex, key_prefix=f"sess_{idx}", level_id=level["id"])
 
     st.markdown("---")
-    if st.button("😴 أنا تعبت — احفظ وأوقف بلطف", use_container_width=True):
+    if st.button("أَنَا تَعِبْتُ", use_container_width=True):
         st.session_state.tired = True
         end_session_gently()
         go("progress")
@@ -908,7 +921,7 @@ def render_repeated_inline(ex: dict) -> None:
 
     c1, c2, c3 = st.columns(3)
     with c1:
-        if st.button("▶️ ابدأ التوقيت", key=f"rr_start_{round_n}", use_container_width=True):
+        if st.button("اِبْدَأِ التَّوْقِيتَ", key=f"rr_start_{round_n}", use_container_width=True):
             st.session_state.rr_start = time.time()
             play_sfx("click")
             st.rerun()
@@ -924,7 +937,7 @@ def render_repeated_inline(ex: dict) -> None:
     with c3:
         st.write("")
         st.write("")
-        if st.button("✅ أنهيت هذه الجولة", key=f"rr_done_{round_n}", type="primary", use_container_width=True):
+        if st.button("أَنْهَيْتُ هَذِهِ الْجَوْلَةَ", key=f"rr_done_{round_n}", type="primary", use_container_width=True):
             started = st.session_state.rr_start or time.time()
             seconds = max(1.0, time.time() - started)
             db.save_repeated_reading(p["id"], round_n, int(correct), total_words, seconds)
@@ -966,10 +979,10 @@ def _lesson_landing(level_id: int) -> None:
     level = get_level(level_id)
     if not lesson_is_open(level_id):
         st.markdown(
-            f"<div class='page-title'>{level['name']}</div><div class='lock-note'>🔒 يفتح بعد الدرس السابق</div>",
+            f"<div class='page-title'>{level['name']}</div><div class='lock-note'>🔒 يُفْتَحُ بَعْدَ الدَّرْسِ السَّابِقِ</div>",
             unsafe_allow_html=True,
         )
-        if st.button("خريطة الدروس", type="tertiary"):
+        if st.button("خَرِيطَةُ الدُّرُوسِ", type="tertiary"):
             go("lessons")
             st.rerun()
         return
@@ -989,13 +1002,13 @@ def _lesson_landing(level_id: int) -> None:
             f"<div class='page-title'>{level['name']}</div><p class='lead'>{level['child_explain']}</p>",
             unsafe_allow_html=True,
         )
-        if st.button("ابدأ", type="primary", use_container_width=True, key=f"start_lvl_{level_id}"):
+        if st.button("اِبْدَأْ", type="primary", use_container_width=True, key=f"start_lvl_{level_id}"):
             weak = db.get_due_reviews(limit=3) or db.get_weak_items(limit=3)
             exs = exercises.generate_for_level(level, count=12, weak_items=weak)
             start_practice_set(exs, level["page"])
             play_sfx("star")
             st.rerun()
-    if st.button("خريطة الدروس", type="tertiary", key=f"map_from_{level_id}"):
+    if st.button("خَرِيطَةُ الدُّرُوسِ", type="tertiary", key=f"map_from_{level_id}"):
         go("lessons")
         st.rerun()
 
@@ -1043,7 +1056,7 @@ def page_repeated() -> None:
     pid = st.selectbox("اختر نصًا", options=list(titles.keys()), format_func=lambda i: titles[i])
     passage = next(p for p in TEXTS["passages"] if p["id"] == pid)
 
-    if st.button("ابدأ القراءة المتكررة", type="primary", use_container_width=True):
+    if st.button("اِبْدَأِ الْقِرَاءَةَ الْمُتَكَرِّرَةَ", type="primary", use_container_width=True):
         ex = exercises.make_repeated_reading(passage)
         st.session_state.rr_passage = None
         start_practice_set([ex], "repeated")
@@ -1071,7 +1084,7 @@ def _run_active_practice() -> None:
     exs = st.session_state.session_exercises
     if idx >= len(exs):
         end_session_gently()
-        st.success("انتهت المجموعة! أحسنت")
+        st.success("اِنْتَهَتِ الْمَجْمُوعَةُ! أَحْسَنْتَ")
         # بعد إنهاء الدرس: اقترح الانتقال للتالي أو خريطة الدروس
         nxt = next_level_id(st.session_state.level_id)
         c1, c2 = st.columns(2)
@@ -1092,7 +1105,7 @@ def _run_active_practice() -> None:
         render_repeated_inline(ex)
     else:
         render_exercise_card(ex, key_prefix=f"prac_{st.session_state.page}_{idx}")
-    if st.button("😴 أنا تعبت", key=f"tired_{st.session_state.page}"):
+    if st.button("أَنَا تَعِبْتُ", key=f"tired_{st.session_state.page}"):
         st.session_state.tired = True
         end_session_gently()
         go("progress")
@@ -1109,7 +1122,7 @@ def page_progress_dash() -> None:
         f"""
         <div class="soft-card rose" style="text-align:center;">
           <div class="companion">{companion_emoji()}</div>
-          <div style="font-size:1.3rem;font-weight:900;">{child.get('name','سامي')} — بطل القراءة</div>
+          <div style="font-size:1.3rem;font-weight:900;">{child.get('name','سامي')} — بَطَلُ الْقِرَاءَةِ</div>
           <div style="margin-top:0.35rem;font-weight:700;color:#6a7f88;">
             {level.get('icon','📖')} الدرس {level['id']}: {level['name']}
           </div>
@@ -1123,9 +1136,9 @@ def page_progress_dash() -> None:
     if last:
         s = last["summary"]
         st.markdown(
-            f"<div class='feedback-ok'>{companion_emoji()} أحسنت اليوم! "
-            f"تمارين: {s['exercises_done']} — إجابات صحيحة: {s['correct_count']} — "
-            f"نجوم: {s['stars']} — وقت: {s['duration_seconds'] // 60} د</div>",
+            f"<div class='feedback-ok'>{companion_emoji()} أَحْسَنْتَ الْيَوْمَ! "
+            f"تَمَارِينُ: {ar_n(s['exercises_done'])} — إِجَابَاتٌ صَحِيحَةٌ: {ar_n(s['correct_count'])} — "
+            f"نُجُومٌ: {ar_n(s['stars'])} — وَقْتٌ: {ar_n(s['duration_seconds'] // 60)} د</div>",
             unsafe_allow_html=True,
         )
         if last.get("advance", {}).get("advanced"):
@@ -1162,7 +1175,7 @@ def page_progress_dash() -> None:
     else:
         st.caption("لم تُجمع شارات بعد — كل مستوى يمنحك شارة عند الإتقان.")
 
-    st.markdown("#### يحتاج مراجعة")
+    st.markdown("#### نُرَاجِعُ بِهُدُوءٍ")
     weak = dash["weak_items"]
     if weak:
         for w in weak[:10]:
@@ -1188,7 +1201,7 @@ def page_progress_dash() -> None:
                 st.rerun()
         else:
             nxt = next_level_id(level["id"])
-            if nxt and lesson_is_open(nxt) and st.button("الدرس التالي", use_container_width=True):
+            if nxt and lesson_is_open(nxt) and st.button("الدَّرْسُ التَّالِي", use_container_width=True):
                 open_lesson(nxt)
                 st.rerun()
     with c2:
@@ -1198,8 +1211,8 @@ def page_progress_dash() -> None:
 
 
 def page_parent() -> None:
-    st.markdown("<div class='section-title'>👨‍👩‍👧 وضع الوالد</div>", unsafe_allow_html=True)
-    st.caption("هذه الشاشة للكبار فقط — لمساعدة الطفل دون ضغط.")
+    st.markdown("<div class='section-title'>وَضْعُ الْوَالِدِ</div>", unsafe_allow_html=True)
+    st.caption("هَذِهِ الشَّاشَةُ لِلْكِبَارِ فَقَطْ.")
 
     if not st.session_state.parent_pin_ok:
         pin = st.text_input("رمز بسيط للدخول (افتراضي: 1234)", type="password")
@@ -1212,6 +1225,15 @@ def page_parent() -> None:
                 st.warning("الرمز غير صحيح")
         st.info("يمكنك تغيير الرمز لاحقًا من الكود إن رغبت.")
         return
+
+    if "sound_toggle" not in st.session_state:
+        st.session_state.sound_toggle = bool(st.session_state.get("sound_enabled", True))
+
+    def _save_sound() -> None:
+        st.session_state.sound_enabled = bool(st.session_state.sound_toggle)
+        db.update_child(sound_on=1 if st.session_state.sound_enabled else 0)
+
+    st.toggle("نَغَمَاتُ النَّجَاحِ", key="sound_toggle", on_change=_save_sound)
 
     tabs = st.tabs(["التقرير", "المستوى والجلسة", "إضافة محتوى", "بطاقات ورقية", "الأخطاء الشائعة"])
 
@@ -1324,7 +1346,7 @@ def page_parent() -> None:
 
 
 def page_syllables() -> None:
-    st.markdown('<div class="page-title">قسم التقطيع</div>', unsafe_allow_html=True)
+    st.markdown('<div class="page-title">قِسْمُ التَّقْطِيعِ</div>', unsafe_allow_html=True)
     opened = syllable_frontier()
     for lesson in syllables.LESSONS:
         is_open = lesson["id"] <= opened
@@ -1338,11 +1360,11 @@ def page_syllables() -> None:
                 unsafe_allow_html=True,
             )
             if is_open:
-                if st.button("ابدأ", key=f"syl_open_{lesson['id']}", type="primary", use_container_width=True):
+                if st.button("اِبْدَأْ", key=f"syl_open_{lesson['id']}", type="primary", use_container_width=True):
                     _begin_syllable_lesson(lesson["id"])
                     st.rerun()
             else:
-                st.markdown('<div class="lock-note">🔒 يفتح بعد الدرس السابق</div>', unsafe_allow_html=True)
+                st.markdown('<div class="lock-note">🔒 يُفْتَحُ بَعْدَ الدَّرْسِ السَّابِقِ</div>', unsafe_allow_html=True)
 
 
 def _begin_syllable_lesson(lesson_id: int) -> None:
@@ -1371,10 +1393,10 @@ def page_syl_play() -> None:
             )
             for word in lesson["words"][:2]:
                 st.markdown(syllables.row_html(word), unsafe_allow_html=True)
-            if st.button("ابدأ", type="primary", use_container_width=True, key="syl_begin"):
+            if st.button("اِبْدَأْ", type="primary", use_container_width=True, key="syl_begin"):
                 st.session_state.syl_started = True
                 st.rerun()
-        if st.button("رجوع", type="tertiary", key="syl_back_intro"):
+        if st.button("رُجُوعٌ", type="tertiary", key="syl_back_intro"):
             go("syllables")
             st.rerun()
         return
@@ -1383,16 +1405,16 @@ def page_syl_play() -> None:
     if idx >= len(queue):
         with st.container(border=True):
             st.markdown(
-                f"<div class='page-title'>أنهيت الدرس</div>"
+                f"<div class='page-title'>أَنْهَيْتُ الدَّرْسَ</div>"
                 f"<div class='star-line'>{star_marks(syllable_stars(lesson))}</div>",
                 unsafe_allow_html=True,
             )
             nxt = lesson["id"] + 1
             if nxt <= 9 and syllable_frontier() >= nxt:
-                if st.button("الدرس التالي", type="primary", use_container_width=True):
+                if st.button("الدَّرْسُ التَّالِي", type="primary", use_container_width=True):
                     _begin_syllable_lesson(nxt)
                     st.rerun()
-        if st.button("رجوع", type="tertiary", key="syl_back_done"):
+        if st.button("رُجُوعٌ", type="tertiary", key="syl_back_done"):
             go("syllables")
             st.rerun()
         return
@@ -1401,7 +1423,7 @@ def page_syl_play() -> None:
     ex["id"] = f"syl_{lesson['id']}_{idx}_{word}"
     ex["score_level"] = 0
     st.markdown(
-        f"<p class='lead'>كلمة {ar_n(idx + 1)} من {ar_n(len(queue))}</p>",
+        f"<p class='lead'>كَلِمَةٌ {ar_n(idx + 1)} مِنْ {ar_n(len(queue))}</p>",
         unsafe_allow_html=True,
     )
     render_blend(ex)
