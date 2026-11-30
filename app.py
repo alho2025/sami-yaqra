@@ -16,6 +16,7 @@ import streamlit as st
 import audio
 import database as db
 import exercises
+import illustrations
 import progress
 import syllables
 from curriculum import (
@@ -95,6 +96,7 @@ div[data-testid="stSidebar"] button[data-testid="stBaseButton-primary"] {
 .lesson-card .sub { font-size: 1.05rem; color: #5C6B73; }
 .companion { font-size: 3.4rem; text-align: center; line-height: 1.1; }
 .companion-card { text-align: center; }
+div[data-testid="stImage"] img { border-radius: 18px; background: #fff; }
 .stat-card { text-align: center; }
 .stat-card .label { color: #5C6B73; font-weight: 700; font-size: 1.05rem; }
 .stat-card .value { color: #1E2A32; font-weight: 800; font-size: 1.7rem; }
@@ -395,6 +397,38 @@ def companion_emoji() -> str:
     return COMPANIONS.get(st.session_state.companion, COMPANIONS["قطة"])["emoji"]
 
 
+def companion_is_happy() -> bool:
+    if st.session_state.page == "progress":
+        return True
+    fb = st.session_state.get("last_feedback") or {}
+    if isinstance(fb, dict) and fb.get("is_correct"):
+        return True
+    if st.session_state.page == "syl_play" and st.session_state.get("syl_started"):
+        queue = st.session_state.get("syl_queue") or []
+        if queue and int(st.session_state.get("syl_index") or 0) >= len(queue):
+            return True
+    return False
+
+
+def show_companion(width: int = 148, happy: bool | None = None) -> None:
+    if happy is None:
+        happy = companion_is_happy()
+    image = illustrations.companion_image(st.session_state.companion, happy=happy)
+    if image:
+        st.image(str(image), width=width)
+    else:
+        st.markdown(
+            f"<div class='companion'>{companion_emoji()}</div>",
+            unsafe_allow_html=True,
+        )
+
+
+def show_word_art(text: str, width: int = 200) -> None:
+    image = illustrations.word_image(text or "")
+    if image:
+        st.image(str(image), width=width)
+
+
 def companion_cheer() -> str:
     return COMPANIONS.get(st.session_state.companion, COMPANIONS["قطة"])["cheer"]
 
@@ -406,10 +440,10 @@ def companion_cheer() -> str:
 def render_sidebar() -> None:
     with st.sidebar:
         level = get_level(db.get_child().get("current_level", st.session_state.level_id))
+        show_companion(width=148)
         st.markdown(
             f"""
             <div class="companion-card">
-              <div class="companion">{companion_emoji()}</div>
               <div style="font-size:1.45rem;font-weight:800;margin-top:0.35rem;">{st.session_state.child_name}</div>
               <div style="color:#5C6B73;font-weight:700;font-size:1.05rem;margin-top:0.3rem;">
                 الدرس {level['id']}
@@ -521,6 +555,7 @@ def render_blend(ex: dict) -> None:
     active = clap if 0 <= clap < count else None
     st.markdown(syllables.row_html(word, active), unsafe_allow_html=True)
     if st.session_state.get("blend_revealed"):
+        show_word_art(word, width=160)
         st.markdown(syllables.word_html(word), unsafe_allow_html=True)
         if st.button("قَرَأَهَا صَحَّ", key=f"blend_ok_{ex_id}", type="primary", use_container_width=True):
             _finish_blend(ex, True)
@@ -549,6 +584,8 @@ def render_exercise_card(ex: dict, key_prefix: str, level_id: int | None = None)
         render_blend(ex)
         return
     show_goal(ex.get("prompt", ""))
+    if ex.get("type") in ("word_meaning", "read_aloud_prompt"):
+        show_word_art(ex.get("word") or ex.get("display") or "")
     kind = "letter" if ex.get("type") in ("visual_spot", "haraka_identify") else (
         "passage" if "passage" in ex.get("type", "") or ex.get("type") == "sentence_read" else "word"
     )
@@ -575,7 +612,7 @@ def render_exercise_card(ex: dict, key_prefix: str, level_id: int | None = None)
                     st.rerun()
         with cols[1]:
             if fb.get("is_correct"):
-                st.markdown(f"<div class='companion'>{companion_emoji()}</div>", unsafe_allow_html=True)
+                show_companion(width=120, happy=True)
                 st.caption(companion_cheer())
         return
 
@@ -686,9 +723,9 @@ def page_home() -> None:
     level = get_level(child.get("current_level", 1))
     syl = syllables.lesson_by_id(min(syllable_frontier(), 9))
     with st.container(border=True):
+        show_companion(width=160, happy=False)
         st.markdown(
             f"""
-            <div class="companion">{companion_emoji()}</div>
             <div class="page-title">مَرْحَبًا {st.session_state.child_name}</div>
             <p class="lead">دَرْسُ الْيَوْمِ: {level['name']}</p>
             <div class="star-line">{star_marks(level_stars(level, db.count_results_by_level()))}</div>
@@ -1118,18 +1155,17 @@ def page_progress_dash() -> None:
     child = dash["child"]
     level = dash["level"]
 
-    st.markdown(
-        f"""
-        <div class="soft-card rose" style="text-align:center;">
-          <div class="companion">{companion_emoji()}</div>
-          <div style="font-size:1.3rem;font-weight:900;">{child.get('name','سامي')} — بَطَلُ الْقِرَاءَةِ</div>
-          <div style="margin-top:0.35rem;font-weight:700;color:#6a7f88;">
-            {level.get('icon','📖')} الدرس {level['id']}: {level['name']}
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    with st.container(border=True):
+        show_companion(width=160, happy=True)
+        st.markdown(
+            f"""
+            <div style="text-align:center;font-size:1.3rem;font-weight:900;">{child.get('name','سامي')} — بَطَلُ الْقِرَاءَةِ</div>
+            <div style="text-align:center;margin-top:0.35rem;font-weight:700;color:#6a7f88;">
+              الدرس {level['id']}: {level['name']}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     # ملخص آخر جلسة
     last = st.session_state.get("last_session_result")
@@ -1168,10 +1204,16 @@ def page_progress_dash() -> None:
 
     st.markdown("#### شاراتي")
     if dash["badges"]:
-        pills = " ".join(
-            f"<span class='badge-pill'>🏅 {b['badge_name']}</span>" for b in dash["badges"]
-        )
-        st.markdown(pills, unsafe_allow_html=True)
+        cols = st.columns(min(3, len(dash["badges"])))
+        for i, badge in enumerate(dash["badges"]):
+            with cols[i % len(cols)]:
+                image = illustrations.badge_image(badge.get("badge_key", ""))
+                if image:
+                    st.image(str(image), width=120)
+                st.markdown(
+                    f"<div class='badge-pill'>{badge['badge_name']}</div>",
+                    unsafe_allow_html=True,
+                )
     else:
         st.caption("لم تُجمع شارات بعد — كل مستوى يمنحك شارة عند الإتقان.")
 
@@ -1256,12 +1298,24 @@ def page_parent() -> None:
     with tabs[1]:
         child = db.get_child()
         name = st.text_input("اسم الطفل", value=child.get("name", "سامي"))
+        if "parent_companion_select" not in st.session_state:
+            st.session_state.parent_companion_select = (
+                child.get("companion", "قطة") if child.get("companion", "قطة") in COMPANIONS else "قطة"
+            )
+        art_choices = [("قطة", "قِطَّةٌ"), ("نجم", "نَجْمٌ"), ("بطل", "بَطَلٌ")]
+        art_cols = st.columns(3)
+        for col, (key, label) in zip(art_cols, art_choices):
+            with col:
+                picture = illustrations.companion_image(key, happy=False)
+                if picture:
+                    st.image(str(picture), width=110)
+                if st.button(label, key=f"pick_companion_{key}", use_container_width=True):
+                    st.session_state.parent_companion_select = key
+                    st.rerun()
         companion = st.selectbox(
             "الشخصية المرافقة",
             list(COMPANIONS.keys()),
-            index=list(COMPANIONS.keys()).index(child.get("companion", "قطة"))
-            if child.get("companion", "قطة") in COMPANIONS
-            else 0,
+            key="parent_companion_select",
         )
         level_id = st.selectbox(
             "درس اليوم",
@@ -1328,12 +1382,16 @@ def page_parent() -> None:
         st.write("بطاقات تدريب للطباعة (افتح طباعة المتصفح Ctrl/Cmd+P)")
         cards = exercises.build_printable_cards(16)
         for card in cards:
-            st.markdown(
-                f"<div class='card-print'><div style='font-size:1.8rem;font-weight:800'>{card['front']}</div>"
-                f"<div style='color:#666;margin-top:0.6rem'>{card['category']}</div>"
-                f"<hr/><div>{card['back']}</div></div>",
-                unsafe_allow_html=True,
-            )
+            with st.container(border=True):
+                picture = illustrations.word_image(card["front"])
+                if picture:
+                    st.image(str(picture), width=160)
+                st.markdown(
+                    f"<div style='font-size:2rem;font-weight:800'>{card['front']}</div>"
+                    f"<div style='color:#5C6B73;margin-top:0.4rem'>{card['category']}</div>"
+                    f"<div style='margin-top:0.6rem'>{card['back']}</div>",
+                    unsafe_allow_html=True,
+                )
 
     with tabs[4]:
         st.write("كلمات شائعة الخطأ — للمراجعة المنزلية")
